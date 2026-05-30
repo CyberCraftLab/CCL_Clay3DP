@@ -9,6 +9,7 @@ obj/
 .vs/
 *.user
 *.suo
+*.lscache
 
 # OS metadata
 Thumbs.db
