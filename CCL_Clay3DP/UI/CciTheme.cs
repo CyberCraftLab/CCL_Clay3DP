@@ -39,12 +39,16 @@ namespace CCL_Clay3DP.UI
     {
         // ---- Colors (see README → Design tokens → Colors) --------------
 
-        /// <summary>Window / panel background.</summary>
-        public static readonly Color Bg = Color.FromArgb(0x0E, 0x0E, 0x10);
+        /// <summary>Window / panel background. The handoff token is
+        /// <c>#0E0E10</c> (near-black); lifted to <c>#2D2D33</c> here because
+        /// the pure value read as too dark on the lab monitor. A mid-charcoal
+        /// field — tune this single value to taste.</summary>
+        public static readonly Color Bg = Color.FromArgb(0x2D, 0x2D, 0x33);
 
         /// <summary>Dialog / popover surface (solid stand-in for the
-        /// web design's frosted glass — Eto has no backdrop blur).</summary>
-        public static readonly Color OverlayBg = Color.FromArgb(0x14, 0x14, 0x16);
+        /// web design's frosted glass — Eto has no backdrop blur). Sits a
+        /// step above <see cref="Bg"/>.</summary>
+        public static readonly Color OverlayBg = Color.FromArgb(0x35, 0x35, 0x3B);
 
         /// <summary>Headings, values, primary-button text fill.</summary>
         public static readonly Color Heading = Color.FromArgb(0xF4, 0xF4, 0xF6);
@@ -93,6 +97,32 @@ namespace CCL_Clay3DP.UI
 
         /// <summary>Dark inset for the status console block.</summary>
         public static readonly Color ConsoleBg = new Color(0f, 0f, 0f, 0.32f);
+
+        // ---- Opaque composites ----------------------------------------
+        //
+        // The surface/border/input tokens above are translucent so they can
+        // be painted over an arbitrary background in custom Drawable paint.
+        // But Eto <c>Panel.BackgroundColor</c> wants an OPAQUE color (the
+        // border-via-1px-padding card idiom paints solid fills, and
+        // translucent panel backgrounds render inconsistently across
+        // backends). These are the same tokens pre-flattened onto
+        // <see cref="Bg"/> so a Panel reads identically to a painted surface.
+
+        /// <summary>Flatten a (possibly translucent) color onto an opaque one.</summary>
+        public static Color Composite(Color over, Color onto)
+        {
+            float a = over.A;
+            return new Color(
+                over.R * a + onto.R * (1f - a),
+                over.G * a + onto.G * (1f - a),
+                over.B * a + onto.B * (1f - a),
+                1f);
+        }
+
+        public static readonly Color BorderSolid = Composite(Border, Bg);
+        public static readonly Color SurfaceSolid = Composite(Surface, Bg);
+        public static readonly Color SurfaceAltSolid = Composite(SurfaceAlt, Bg);
+        public static readonly Color InputBgSolid = Composite(InputBg, Bg);
 
         // ---- Metrics (see README → Spacing, radius, elevation) ---------
 
@@ -152,49 +182,98 @@ namespace CCL_Clay3DP.UI
         private static readonly Dictionary<string, Font> _fontCache =
             new Dictionary<string, Font>();
 
+        /// <summary>
+        /// Weight intent. Eto's basic <see cref="Font"/> only knows
+        /// Regular and Bold, and its Bold maps to ~700 — too heavy for the
+        /// CCI look, which wants 500–600 on labels/buttons and 600 on
+        /// headings. Medium / Semibold are resolved by picking a matching
+        /// named typeface from the family when one exists (e.g. "Segoe UI
+        /// Semibold", "Outfit Medium"); when none exists they fall back to
+        /// Regular — never to the heavy 700 — so text reads light, not bold.
+        /// </summary>
+        public enum CciWeight { Regular, Medium, Semibold, Bold }
+
         /// <summary>Brand sans (Outfit → Segoe UI → generic sans).</summary>
-        public static Font Sans(float size, bool bold = false)
+        public static Font Sans(float size, CciWeight weight = CciWeight.Regular)
         {
-            return Resolve("S", SansCandidates, FontFamilies.Sans, size, bold);
+            return Resolve("S", SansCandidates, FontFamilies.Sans, size, weight);
         }
 
         /// <summary>Brand mono (IBM Plex Mono → Consolas → generic mono) —
         /// used for all numbers, IDs, statuses, dimensions, log lines.</summary>
-        public static Font Mono(float size, bool bold = false)
+        public static Font Mono(float size, CciWeight weight = CciWeight.Regular)
         {
-            return Resolve("M", MonoCandidates, FontFamilies.Monospace, size, bold);
+            return Resolve("M", MonoCandidates, FontFamilies.Monospace, size, weight);
         }
 
         private static Font Resolve(
             string tier, string[] candidates, FontFamily generic,
-            float size, bool bold)
+            float size, CciWeight weight)
         {
-            var style = bold ? FontStyle.Bold : FontStyle.None;
-            string key = tier + "|" + size.ToString("0.0") + "|" + (bold ? "b" : "n");
+            string key = tier + "|" + size.ToString("0.0") + "|" + (int)weight;
             if (_fontCache.TryGetValue(key, out var cached))
                 return cached;
 
             Font font = null;
             foreach (var family in candidates)
             {
-                try
-                {
-                    font = new Font(family, size, style);
-                    break;
-                }
-                catch
-                {
-                    // Family not installed on this machine — try the next.
-                }
+                font = TryFamily(family, size, weight);
+                if (font != null) break;
             }
             if (font == null)
             {
                 // Last resort: Eto's generic family always resolves.
-                font = new Font(generic, size, style);
+                font = weight == CciWeight.Bold
+                    ? new Font(generic, size, FontStyle.Bold)
+                    : new Font(generic, size);
             }
 
             _fontCache[key] = font;
             return font;
+        }
+
+        // Build a font for one family at the requested weight, or null when
+        // the family isn't usable on this machine (so Resolve tries the next
+        // candidate). Medium/Semibold look for a named typeface and quietly
+        // degrade to Regular rather than jumping to heavy Bold.
+        private static Font TryFamily(string familyName, float size, CciWeight weight)
+        {
+            try
+            {
+                var family = new FontFamily(familyName);
+
+                if (weight == CciWeight.Medium || weight == CciWeight.Semibold)
+                {
+                    string[] wants = weight == CciWeight.Medium
+                        ? new[] { "medium" }
+                        : new[] { "semibold", "semi bold", "demibold" };
+
+                    bool any = false;
+                    foreach (var tf in family.Typefaces)
+                    {
+                        any = true;
+                        string n = (tf.Name ?? string.Empty).ToLowerInvariant();
+                        foreach (var w in wants)
+                            if (n.IndexOf(w, StringComparison.Ordinal) >= 0)
+                                return new Font(tf, size);
+                    }
+                    if (!any) return null;        // family not really present
+                    return new Font(family, size); // present, no semibold → Regular
+                }
+
+                // Probe the family resolves to at least one typeface.
+                bool resolved = false;
+                foreach (var tf in family.Typefaces) { resolved = true; break; }
+                if (!resolved) return null;
+
+                return weight == CciWeight.Bold
+                    ? new Font(family, size, FontStyle.Bold)
+                    : new Font(family, size);
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         // ---- Drawing helpers -------------------------------------------
