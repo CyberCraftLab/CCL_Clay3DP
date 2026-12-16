@@ -5,6 +5,84 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is [Semantic](https://semver.org/) with an `-alpha` suffix
 while the plugin is pre-release.
 
+## [1.3.0-alpha] — 2026-12-16
+
+New dock-panel UI, uniform-spacing toolpaths, configurable outer-wall
+bracing, and retract handling plus re-tuned HSC smoothing in the KUKA
+post processor.
+
+### Added
+
+- **CCI redesign of the dock panel ("Workflow Rail").** The panel is
+  rebuilt top to bottom: header with logo, version badge and
+  Settings; clay-material card; Porcelain / Stoneware / Earthenware
+  preset chips; Spiral / Layer mode switch; numbered **01 Slice /
+  02 Analyze / 03 Send to RoboDK** steps; Run all / Preview clay;
+  and a status console. Same pipeline and gating as before; the
+  steps show locked / active / done as the workflow progresses.
+  - The Clay / Robot / Both analysis channel is now a segmented
+    control instead of a dropdown.
+  - Status and frame/issue counts go to the console (still echoed to
+    the Rhino command line) instead of two labels.
+  - Preset chips and the mode switch write straight to the in-memory
+    settings; a preset only changes its preset-derived fields, like
+    the Settings dialog.
+- **Custom-drawn CCI controls** (`UI/CciTheme.cs`, `UI/Controls/`):
+  button, segmented / chips, card, badge, toggle, stepper, progress
+  bar, console and rail node. Toggle, stepper and progress bar are
+  ready for the Settings dialog but not wired in yet.
+- **`CciGallery` command**: preview window showing every control.
+- **Version badge reads the plugin version** (`CciBadge.ForPluginVersion`):
+  `1.3.0-alpha` shows as "Alpha 1.3.0"; bumping the csproj is enough.
+- **Bracing contact points** (`Helix.BracingContactPoints`, default
+  60, range 4–500, Issue #11): how many times the bracing touches the
+  outer wall, independent of toolpath sampling density.
+- **Sinusoidal bracing** (`Helix.SinusoidalBracing`, default off,
+  Issue #11): a smooth cosine wave instead of the triangle zigzag,
+  same contact count, gentler on robot acceleration.
+- **Post processor: retract lookahead.** On a retract the extruder-off
+  `S1` is moved `RETRACT_LOOKAHEAD_POINTS` (default 10) waypoints
+  earlier so flow has stopped before lift-off, and the last active
+  `S` value is re-issued before the first print point after the
+  plunge. Source G-code can keep one `M3 S<n>` for the whole program.
+  Retracts are detected by a MoveL feed-rate jump
+  (`RETRACT_SPEED_RATIO`, default 1.3) because RoboDK's CNC import
+  turns `G0` rapids into fast MoveL; MoveJ is kept as a fallback.
+- `docs/ui-redesign/`: redesign handoff notes, React prototype and
+  screenshots.
+
+### Changed
+
+- **Toolpath spacing is now set in millimetres** (`FrameSpacingMm`,
+  default 10 mm, Issue #22), replacing the per-layer frame count.
+  Spiral, layer-mode contours and bracing, skirt and base contours
+  all sample at the same physical spacing, so bead density no longer
+  depends on contour perimeter. Base infill keeps vertex sampling so
+  its U-turn corners stay exact.
+- **Spiral toolpath** walks each contour by arc length, with seams
+  aligned to a shared centroid so the start column stays put across
+  layers, and samples are projected onto the surface where it lies
+  within half a layer height in Z (steep walls are hugged, near-flat
+  regions fall back to the chord).
+- **Bracing "french kiss" offset** (Issue #11): the bracing pattern
+  shifts inboard by half a bead width, so the bracing bead overlaps
+  the wall bead by W/2 for a real bond. Bead width comes from one
+  helper, `ClayBeadGeometry.ComputeWidth` (W = D²/H).
+- **Post processor HSC smoothing**: `#HSC ON [BSPLINE PATH_DEV 0.2000
+  TRACK_DEV 5.0000]` (was 0.1 mm / 0.1).
+- CI: gitleaks secrets scan on every push and PR.
+
+### Upgrade notes
+
+- Saved settings from 1.2.x load fine, but the old frames-per-layer
+  count is dropped and **frame spacing starts at the 10 mm default**.
+  Check it in Settings before slicing.
+- Copy the updated post processor into RoboDK's `Posts\` folder (see
+  README), or toolpaths will be post-processed without the retract
+  lookahead.
+- Not yet lab-verified on the robot: the retract lookahead and a full
+  Slice → Analyze → Send run with the new panel.
+
 ## [1.2.1-alpha] — 2026-05-03
 
 Same-day polish release after 1.2.0-alpha. One real bug fix; the
@@ -287,6 +365,9 @@ original-list item still pending and will land in a later release.
   rename any `3DP_<...>` machining project back to `3DP_Template`,
   delete generated programs, and resave.
 
+[1.3.0-alpha]: https://github.com/CyberCraftLab/CCL_Clay3DP/releases/tag/v1.3.0-alpha
+[1.2.1-alpha]: https://github.com/CyberCraftLab/CCL_Clay3DP/releases/tag/v1.2.1-alpha
+[1.2.0-alpha]: https://github.com/CyberCraftLab/CCL_Clay3DP/releases/tag/v1.2.0-alpha
 [1.1.1-alpha]: https://github.com/CyberCraftLab/CCL_Clay3DP/releases/tag/v1.1.1-alpha
 
 ---
