@@ -17,7 +17,11 @@ namespace CCL_Clay3DP.Models
     public class RobotSettings
     {
         public double FeedRate { get; set; } = 100.0;
-        public double TravelSpeed { get; set; } = 166.7;
+        // Approach / retract speed (mm/s), RoboDK's SpeedRapid. Lab
+        // convention: plunge and retract slowly (10 mm/s = F600) so the
+        // nozzle does not tear the wet layer below. Was 166.7 and JSON-only
+        // before 1.3.0; now in the Settings dialog.
+        public double TravelSpeed { get; set; } = 10.0;
 
         public double MaxWristAngularVelocity { get; set; } = 90.0;
         public double SpindleSpeed { get; set; } = 500.0;
