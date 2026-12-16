@@ -1,6 +1,6 @@
 # CCL_Clay3DP — Architecture overview
 
-Last refreshed 2026-05-03 against `main` at `v1.2.0-alpha` (merge commit `b8e2be9`). Reflects all settings-ui work shipped in that release: slices 1, 2a, 2b, 2d, 2e, 2f, 3, 5a, 5b, 5c.
+Last refreshed 2026-12-16 for `v1.3.0-alpha` (prepared on `release/v1.3.0-alpha` from `main` at `65334e4`). Covers the CCI panel redesign, mm frame spacing (#22), bracing changes (#11) and the post-processor retract lookahead on top of the v1.2.x settings-ui work (slices 1, 2a, 2b, 2d, 2e, 2f, 3, 5a, 5b, 5c).
 
 This document is meant to be printed and pinned next to the workstation. Each diagram is a Mermaid block — render in VS Code (Mermaid extension), GitHub, or paste into <https://mermaid.live> to view/export PNG.
 
@@ -10,9 +10,21 @@ This document is meant to be printed and pinned next to the workstation. Each di
 
 ```
 CCL_Clay3DP/
+├── CCL_Clay3DPPluginInfo.cs       # Plugin class + assembly metadata (GUID, version comes from the csproj)
+├── Commands/
+│   ├── CCL_Clay3DPCommand.cs      # `CCL_Clay3DP` — shows the dock panel
+│   └── CciGalleryCommand.cs       # `CciGallery` — preview window for every Cci control
 ├── UI/
-│   ├── CCL_Clay3DPPanel.cs        # The dockable panel — every user-visible button lives here
-│   └── ...
+│   ├── CCL_Clay3DPPanel.cs        # The dockable panel — layout + every workflow handler lives here
+│   ├── CciTheme.cs                # CCI design tokens: colours, fonts (cached), spacing, hairline pens
+│   ├── PluginIcon.cs              # Panel/tab icon from the embedded CyberCraft logo
+│   └── Controls/                  # Custom-drawn Eto Drawables (no stock controls in the panel)
+│       ├── CciDraw.cs             # Text measuring + manual letter-spacing helpers
+│       ├── CciButton.cs, CciSegmented.cs, CciCard.cs
+│       ├── CciBadge.cs            # incl. ForPluginVersion() — badge text from the assembly version
+│       ├── CciRailNode.cs         # 01/02/03 workflow-rail node (Idle / Active / Done / Locked)
+│       ├── CciConsole.cs          # Status log that replaced the status/detail labels
+│       └── CciToggle.cs, CciStepper.cs, CciProgress.cs   # Ready for Settings dialog; gallery-only so far
 ├── Settings/
 │   ├── SettingsDialog.cs          # Modal dialog with Material / Tool / Toolpath / Robot / Build Volume
 │   └── SettingsManager.cs         # JSON load/save (settings.json); also Import/Export to user file
@@ -23,14 +35,17 @@ CCL_Clay3DP/
 │   ├── RobotSettings.cs           # Feed rate, spindle, nozzle, RoboDK paths
 │   ├── Parameters.cs              # GeometrySelection, BuildVolumeSettings, HelixParameters, HeightParameters
 │   ├── ClayBeadGeometry.cs        # Bead-width helper (W = D²/H); shared by viz + bracing kiss offset
-│   └── ClayPresets.cs             # Porcelain / Stoneware / Earthenware presets
+│   ├── ClayPresets.cs             # Porcelain / Stoneware / Earthenware presets
+│   └── ClayPreviewMaterials.cs    # PBR material per preset for Preview Clay Model
 ├── Core/                           # Geometry pipeline primitives
 │   ├── GeometrySelector.cs        # Rhino object picker (Brep/Surface/Mesh)
 │   ├── GeometryCurvature.cs       # IsRuled() — bracing-compatibility check
 │   ├── ContourSlicer.cs           # Brep/Mesh → planar contour curves at layer Z's
-│   ├── SpiralInterpolator.cs      # Contours → spiral toolpath points
+│   ├── SpiralInterpolator.cs      # Contours → spiral points at FrameSpacingMm (arc length, shared-centroid seams)
 │   ├── FrameComputer.cs           # Toolpath points → robot Plane frames (with normals)
 │   ├── SkirtBuilder.cs            # Bottom contour + offset → skirt curve + frames
+│   ├── BaseBuilder.cs             # Multi-layer raft under the part (Issue #10)
+│   ├── InfillGenerator.cs         # ±45° cross-hatch infill for base layers
 │   └── ThinwallSpiralResult.cs    # SpiralResult — the cached output of one slice
 ├── Analysis/
 │   ├── PrintabilityAnalyzer.cs    # Per-frame scoring (overhang, bond, curvature, taper, wrist)
@@ -43,13 +58,17 @@ CCL_Clay3DP/
 └── Zigzag/                         # Outer Wall Bracing (Layer Slice mode)
     └── ZigzagGenerator.cs          # Triangle-wave + cosine-wave bracing generators
                                     # (BuildSingleContour, BuildSinusoidalSingleContour)
+
+PostProcessor/                      # Outside the plugin project; copied into RoboDK's Posts\ folder
+└── KUKA_CNC_2_1_ISG_CCL_3DP_WIP_MS_S_INT_HSC_WAIT_S_DELAY.py   # KUKA CNC ISG post (see section 4a)
 ```
 
 **Dependency direction (lower depends on higher, never the reverse):**
 
 ```mermaid
 graph TD
-    UI[UI/CCL_Clay3DPPanel]
+    Commands[Commands/]
+    UI[UI/CCL_Clay3DPPanel + UI/Controls]
     SettingsLayer[Settings/]
     AnalysisLayer[Analysis/]
     RoboDKLayer[RoboDK/]
@@ -57,6 +76,7 @@ graph TD
     ZigzagLayer[Zigzag/]
     ModelsLayer[Models/]
 
+    Commands --> UI
     UI --> SettingsLayer
     UI --> AnalysisLayer
     UI --> RoboDKLayer
@@ -77,16 +97,34 @@ graph TD
 
 ---
 
-## 2. The panel — every user-visible button
+## 2. The panel — every user-visible control
+
+Since v1.3.0-alpha the panel is the CCI "Workflow Rail" layout, built by `BuildUI` from `Cci*` controls inside a vertical `Scrollable`. Top to bottom:
+
+| Area | Built by | Control | Wired to |
+|---|---|---|---|
+| Header | `BuildHeader` | logo, `CciBadge.ForPluginVersion()`, **Settings** `CciButton` | `OnSettingsClick` |
+| Material card | `BuildMaterialCard` | `CciCard` with preset name + bead/overhang/shrink line | `RefreshMaterialCard` |
+| Preset chips | `BuildUI` | `CciSegmented` (Chips) Porcelain / Stoneware / Earthenware | `ApplyPreset` (preset-derived fields only) |
+| Mode switch | `BuildUI` | `CciSegmented` (Solid) Spiral slice / Layer slice | sets `Helix.SpiralSlice` |
+| 01 Slice | `BuildRail` | `CciRailNode` + **Pick geometry & slice** | `OnSliceClick` |
+| 02 Analyze | `BuildRail` | `CciRailNode` + Clay/Robot/Both `CciSegmented` + **Analyze printability** | `OnAnalyzeClick` |
+| 03 Send | `BuildRail` | `CciRailNode` + **Send to RoboDK** | `OnSendToRoboDKClick` |
+| Secondary | `BuildSecondary` | **Run all**, **Preview clay** | `OnRunAllClick`, `OnPreviewClayModelClick` |
+| Console | `BuildUI` | `CciConsole` (5 visible lines) | fed by `SetStatus` / `SetDetail` |
+
+The chips and mode switch change `_settings` in memory only (saved on the next Settings OK). `RefreshFromSettings` syncs them back after Settings is saved, using `SetSelectedQuiet` so no handlers fire.
 
 ```mermaid
 flowchart TD
     Settings([Settings button]) --> OnSettingsClick
-    Slice([1. Slice button]) --> OnSliceClick
-    Analyze([2. Analyze button]) --> OnAnalyzeClick
-    Send([3. Send to RoboDK button]) --> OnSendToRoboDKClick
-    RunAll([Run All button]) --> OnRunAllClick
-    Preview([Preview Clay Model button]) --> OnPreviewClayModelClick
+    Slice([01 Pick geometry & slice]) --> OnSliceClick
+    Analyze([02 Analyze printability]) --> OnAnalyzeClick
+    Send([03 Send to RoboDK]) --> OnSendToRoboDKClick
+    RunAll([Run all]) --> OnRunAllClick
+    Preview([Preview clay]) --> OnPreviewClayModelClick
+    Chips([Preset chips]) --> ApplyPreset
+    Mode([Spiral / Layer switch]) --> SetMode[Helix.SpiralSlice]
 
     OnSettingsClick --> SettingsDialog
     SettingsDialog -->|user clicks OK| AutoRebuildPath
@@ -104,7 +142,7 @@ flowchart TD
 
 **Key gates that block buttons / pipeline runs:**
 
-- `_settingsReviewed` — Slice/Analyze/Send/RunAll/Preview are disabled until the user opens Settings at least once per session. Avoids users running with stale defaults.
+- `_settingsReviewed` — the 01/02/03 buttons, analysis channel, Run all, Preview clay, preset chips and mode switch are disabled until the user opens Settings at least once per session. Avoids users running with stale defaults. `ApplyReviewedState` also drives the rail nodes: all **Locked** (dimmed) before review; after it 01 **Active**, 02/03 **Idle**. A successful slice / analysis / send marks its node **Done** (and a slice activates 02). Cci controls don't repaint on their own when `Enabled` flips, so `ApplyReviewedState` invalidates them.
 - `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d). When true, Send shows a "robot would crash" popup and refuses to run. RunAll short-circuits past Analyze + Send.
 - **Layer height ≤ bead diameter** (Slice 5a) — checked at the top of RunPipeline (and again at the top of OnPreviewClayModelClick). Layer height larger than bead diameter is physically impossible (clay can't span a vertical gap larger than itself); rejected with an explanatory popup before any state changes.
 - **Outer Wall Bracing requires ruled geometry** — checked inside RunPipeline. Layer mode + bracing on free-form geometry is rejected before any state changes.
@@ -176,7 +214,7 @@ flowchart TD
     Base -->|no| Working[working = original]
     BuildBase --> Working
     Working --> SliceContours[ContourSlicer.SliceBrep / SliceMesh<br/>at layer Z's]
-    SliceContours --> Spiral[SpiralInterpolator.Interpolate<br/>contours into spiral points]
+    SliceContours --> Spiral[SpiralInterpolator.Interpolate<br/>re-slice at 0.5 mm, walk by arc length<br/>at FrameSpacingMm, pitch = LayerHeight]
     Spiral --> Frames[FrameComputer.ComputeFrames<br/>points + outward surface normal]
     Frames --> SpiralCurve[SpiralInterpolator.CreateSpiralCurve]
     SpiralCurve --> Store[Store SpiralResult:<br/>ToolpathPoints, Frames, SpiralCurve, Contours]
@@ -185,7 +223,14 @@ flowchart TD
     Skirt --> Done([_lastResult populated])
 ```
 
-`RunLayerSlice` is similar but produces per-layer closed loops instead of a continuous spiral, and may also generate Outer Wall Bracing zigzags via the Zigzag/ module.
+**Spiral sampling (Issue #22).** `Interpolate` re-slices the brep/mesh internally at 0.5 mm (independent of print layer height), walks each contour by arc length, and aligns seams to a **shared centroid** (`ComputeSharedCentroid`, mean of all layer centroids) so parameter 0 sits in the same angular column on every layer. Each sample is projected onto the surface only when the closest surface point is within LayerHeight/2 in Z: steep walls are hugged, near-flat regions fall back to the chord to keep Z monotonic. Skirt and base contours derive their sample count from perimeter ÷ `FrameSpacingMm`.
+
+`RunLayerSlice` is similar but produces per-layer closed loops instead of a continuous spiral, resampled with `DivideByLength` at `FrameSpacingMm` (base infill keeps vertex sampling so U-turn corners stay exact). With Outer Wall Bracing on, it also builds a bracing rib per layer via `Zigzag/`:
+
+- `BracingContactPoints` (4–500) sets how often the rib touches the wall, independent of frame spacing; the generator samples 2× internally so the pattern closes regardless of parity.
+- `SinusoidalBracing` picks `BuildSinusoidalSingleContour` (cosine wave) over `BuildSingleContour` (triangle wave).
+- Both shift the whole pattern inboard by `wallOffset = W/2` (`ClayBeadGeometry.ComputeWidth`), so the bracing bead overlaps the wall bead by half a bead width ("french kiss").
+- The sinusoidal generator also takes the shared centroid as its seam target, so wave peaks stack vertically across layers; the triangle-wave generator does not.
 
 ---
 
@@ -215,6 +260,15 @@ flowchart TD
     Cmd --> Wait5s[C# WaitForExit 5000ms<br/>only catches fast failures]
     Wait5s -.-> Hand[Hand off to background<br/>Python keeps running]
 ```
+
+### 4a. Post processor (in RoboDK, after the plugin hands off)
+
+RoboDK turns the curve-follow project into G-code with `PostProcessor/KUKA_CNC_2_1_ISG_CCL_3DP_WIP_MS_S_INT_HSC_WAIT_S_DELAY.py`, which must be copied into RoboDK's `Posts\` folder. CCL-specific behaviour, all in that file:
+
+- **HSC smoothing:** MoveL sections are wrapped in `#HSC ON [BSPLINE PATH_DEV 0.2000 TRACK_DEV 5.0000]` and closed with `#HSC OFF` before any MCS transition (avoids KUKA CNC error 120102).
+- **Extruder-off lead:** `S1` is moved `EXTRUDER_OFF_DELAY_S` earlier so flow stops at the intended end point.
+- **Retract lookahead (v1.3.0):** on a retract, `S1` moves `RETRACT_LOOKAHEAD_POINTS` (10) MoveL points earlier and the last active `S` is re-issued before the first print point after the plunge. Retracts are detected by a MoveL feed-rate jump > `RETRACT_SPEED_RATIO` (1.3×), because RoboDK's CNC import turns `G0` into fast MoveL; MoveJ is a fallback trigger.
+- **Rapids:** MoveJ is emitted as `G01` at `RAPID_FEED_MM_MIN` (F3000) rather than `G00`; tool change `T<N> M6` comes from the reference-frame name (T10/T11/T12).
 
 **Cold-start launch behaviour:** `Robolink()` auto-launches RoboDK if it isn't running. As of v1.2.0-alpha testing, first-send works reliably; an earlier-flagged race condition (Python continuing past `setParam`/`CloseStation` before RoboDK was ready) was not reproducible at release time and is not actively tracked. If first-send "succeeds" silently with no RoboDK window appearing, capture `%TEMP%/ccl_clay3dp_TIMESTAMP.log` (path is logged on each send) — the script's stdout/stderr there will show exactly which API call hung.
 
@@ -315,7 +369,11 @@ classDiagram
 | `_lastSliceOutOfBounds` | `bool` | post-slice check (Slice 2d) | `OnSendToRoboDKClick` (block), `OnRunAllClick` (short-circuit) | gate to prevent robot crash |
 | `_lastTranslationNote` | `string` | RunPipeline | `WithTranslationNote` (consumed once) | stash translation+scale message so completion status can append it |
 | `_hasSentToRoboDK` | `bool` | `PerformSendToRoboDK` (on success) | `OnSettingsClick` (warn-stale trigger) | tracks whether RoboDK is in the workflow this session |
-| `_gatedControls` | `List<Control>` | ctor (button list) | `OnSettingsClick` (unlock on first review) | controls disabled until `_settingsReviewed` |
+| `_gatedControls` | `List<Control>` | `BuildUI` | `OnSettingsClick` (unlock on first review), `ApplyReviewedState` (repaint) | controls disabled until `_settingsReviewed` |
+| `_console` | `CciConsole` | `BuildUI` | `SetStatus`, `SetDetail` | status log (keeps last 200 lines; replaced the status/detail labels) |
+| `_node1` / `_node2` / `_node3` | `CciRailNode` | `BuildRail` | `ApplyReviewedState`, end of slice / analyze / send | 01/02/03 step state (Locked / Idle / Active / Done) |
+| `_presetChips`, `_modeSeg`, `_analysisChannel` | `CciSegmented` | `BuildUI`, `BuildRail` | `ApplyPreset`, mode handler, `OnAnalyzeClick`; synced by `RefreshFromSettings` | panel-level selectors mirroring settings |
+| `_materialPreset`, `_materialMeta`, `_sliceSub`, `_sendSub` | `Label` | `BuildMaterialCard`, `BuildRail` | `RefreshMaterialCard`, `RefreshStepSubs` | readouts of the current settings on the card and step subtitles |
 | `_suppressGeometryChangeRebuild` | `bool` | wraps `doc.Objects.Transform` in RunPipeline | `OnRhinoObjectReplaced` handler | recursion guard (Slice 2f) — prevents our own auto-translate from re-firing the geometry-change rebuild → infinite loop |
 | `_rebuildDebounce` | `UITimer` | ctor (Interval = 0.5s) | `OnRhinoObjectReplaced` (Start/Stop) → `OnRebuildDebounceElapsed` | Slice 2f — coalesces a continuous Gumball drag into ONE rebuild on release |
 
@@ -333,13 +391,31 @@ classDiagram
 | Build volume / part-fits-cell logic | `Analysis/BuildVolumeCheck.cs` + post-slice block in `OnSliceClick` |
 | Heatmap colors | `Analysis/HeatmapDisplay.cs` (the per-frame scoring is in `Analysis/PrintabilityAnalyzer.cs` but only `HeatmapDisplay` calls it currently) |
 | RoboDK send / launch issues | `RoboDK/RoboDKSubprocess.cs` (Python script generator) + `UI/CCL_Clay3DPPanel.cs` → `PerformSendToRoboDK` |
-| Status/detail labels | `UI/CCL_Clay3DPPanel.cs` → `SetStatus`, `SetDetail`, `WithTranslationNote` |
+| Status messages / console | `UI/CCL_Clay3DPPanel.cs` → `SetStatus`, `SetDetail`, `WithTranslationNote`; drawing in `UI/Controls/CciConsole.cs` |
+| Panel layout, rail states, preset chips / mode switch | `UI/CCL_Clay3DPPanel.cs` → `BuildUI`, `BuildHeader`, `BuildRail`, `ApplyReviewedState`, `RefreshFromSettings` |
+| Look of a control (colour, font, spacing) | `UI/CciTheme.cs` first, then the control in `UI/Controls/`; check it in `CciGallery` |
+| Version shown in the panel | `CCL_Clay3DP.csproj` `<Version>` (read by `CciBadge.ForPluginVersion`) |
+| Toolpath spacing / seams | `Core/SpiralInterpolator.cs` (spiral), `AddCurvePoints` in the panel (layer mode), `Core/SkirtBuilder.cs` + `Core/BaseBuilder.cs` |
+| Bracing shape / contact count / offset | `Zigzag/ZigzagGenerator.cs` + `Models/ClayBeadGeometry.cs` |
+| G-code: HSC, extruder on/off timing, retracts | `PostProcessor/KUKA_CNC_2_1_ISG_CCL_3DP_WIP_MS_S_INT_HSC_WAIT_S_DELAY.py` (then copy it into RoboDK's `Posts\`) |
 
 ---
 
-## 8. Recent slice history (context for understanding decisions)
+## 8. Recent history (context for understanding decisions)
 
-All shipped in v1.2.0-alpha (2026-05-03).
+### v1.3.0-alpha
+
+| Change | What landed | Why it matters here |
+|---|---|---|
+| CCI panel redesign | Workflow-rail panel from custom `Cci*` Drawables; console replaces labels; `CciGallery` command | Panel layout now lives in `BuildUI` + builders; handlers and gating unchanged. Full handoff in `docs/ui-redesign/` |
+| Version badge | `CciBadge.ForPluginVersion()` reads the assembly informational version | Bumping the csproj is the only step needed to update the panel |
+| #22 mm frame spacing | `FrameSpacingMm` replaces `FramesPerLayer` everywhere | Old JSON key is silently dropped (no conversion — depends on perimeter); users get the 10 mm default |
+| #22 spiral sampling | Arc-length walk, shared-centroid seams, constrained surface projection | Ray-cast sampling was tried first and dropped: it cut across non-convex contours |
+| #11 bracing | `BracingContactPoints`, `SinusoidalBracing`, W/2 "french kiss" offset | Bracing density independent of toolpath density; bead width has one source (`ClayBeadGeometry.ComputeWidth`) |
+| Post processor | Retract lookahead; HSC 0.2 mm / 5° | Retract detection is by feed-rate jump because RoboDK's CNC import has no MoveJ for retracts |
+| CI | gitleaks workflow on push / PR | Third layer of secret protection alongside GitHub scanning and the local pre-commit hook |
+
+### v1.2.0-alpha (2026-05-03)
 
 | Slice | What landed | Why it matters here |
 |---|---|---|
@@ -354,9 +430,11 @@ All shipped in v1.2.0-alpha (2026-05-03).
 | 5b | Skirt + Base layers added to Preview Clay Model source | Preview now reflects the full clay deposition, not just the part body |
 | 5c | Elliptical pipe in Preview when layer < bead (W = D²/H, area-conserved) | New `BuildEllipticalTube` helper; matches the physical reality of a squashed bead |
 
-Pending after v1.2.0-alpha:
+### Pending after v1.3.0-alpha
 
-- **Slice 2c** — calibration database (CSV in `CCL_Clay3DP/Materials/`, schema covers shrinkage + water-% experiments + nozzle observations).
+- **Settings dialog in the CCI style** — wire `CciToggle` / `CciStepper` in place of stock checkboxes and steppers; drive `CciProgress` from the slicer.
+- **Rhino 9 / .NET 10** (#25) — the plugin still targets `net48` for Rhino 8.
+- **Slice 2c** — calibration database (schema covers shrinkage + water-% experiments + nozzle observations; format still open).
 - **Slice 4** — Tool/Nozzle section expansion. Aligns with #12 (drop-down for various nozzles).
 - **Chamotte %** field on Material section — supplier-label data, affects max wall height + nozzle wear.
-- **RoboDK launch reliability** — closed at release time (self-resolved during testing); track recurrence via the temp log path.
+- **RoboDK launch reliability** — closed at v1.2.0 release time (self-resolved during testing); track recurrence via the temp log path.
