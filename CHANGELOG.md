@@ -75,10 +75,18 @@ post processor.
   helper, `ClayBeadGeometry.ComputeWidth` (W = D²/H).
 - **Post processor HSC smoothing**: `#HSC ON [BSPLINE PATH_DEV 0.2000
   TRACK_DEV 5.0000]` (was 0.1 mm / 0.1).
+- **Travel speed** (approach / retract, RoboDK `SpeedRapid`) is now in
+  Settings → Robot / Extruder, and its default drops from 166.7 to
+  **10 mm/s** (`F600`), the lab's slow plunge/retract convention.
+  It was JSON-only before.
 - CI: gitleaks secrets scan on every push and PR.
 
 ### Upgrade notes
 
+- **Travel speed keeps your saved value.** Settings saved by an older
+  version still hold 166.7 mm/s (or whatever was set in
+  `settings.json`); only fresh installs get 10 mm/s. Check
+  Settings → Robot / Extruder → Travel speed after updating.
 - Saved settings from 1.2.x load fine, but the old frames-per-layer
   count is dropped and **frame spacing starts at the 10 mm default**.
   Check it in Settings before slicing.

@@ -60,6 +60,7 @@ namespace CCL_Clay3DP.Settings
         // config (no pipeline ever read them) — removed from both the
         // dialog and the model in Issue #16.
         private NumericStepper _feedRate;
+        private NumericStepper _travelSpeed;
         private NumericStepper _maxWristAngularVel;
         private NumericStepper _spindleSpeed;
         private DropDown _nozzleTool;
@@ -267,6 +268,7 @@ namespace CCL_Clay3DP.Settings
 
             // --- Robot / Extruder ---
             _feedRate = CreateStepper(1.0, 500.0, 10.0, 1);
+            _travelSpeed = CreateStepper(1.0, 500.0, 5.0, 1);
             _maxWristAngularVel = CreateStepper(1.0, 360.0, 5.0, 0);
             _spindleSpeed = CreateStepper(0, 9999, 50, 0);
             _nozzleTool = new DropDown();
@@ -349,6 +351,10 @@ namespace CCL_Clay3DP.Settings
                             "Robot tool-tip travel speed during printing. Typical range " +
                             "30-60 mm/s for clay; coordinate with the extruder calibration " +
                             "(1-3 rotations/sec sweet spot)."),
+                        LabeledRow("Travel speed (mm/s)", _travelSpeed,
+                            "Approach to the first point and retract after the last one " +
+                            "(RoboDK's rapid speed). Lab convention: 10 mm/s (F600) - fast " +
+                            "moves through wet clay tear the layer below."),
                         LabeledRow("Max wrist vel. (deg/s)", _maxWristAngularVel,
                             "Hard cap on wrist angular velocity. Frames whose orientation " +
                             "change would exceed this cap trigger warnings - match to your " +
@@ -588,6 +594,7 @@ namespace CCL_Clay3DP.Settings
 
             // Robot
             _feedRate.Value = _settings.Robot.FeedRate;
+            _travelSpeed.Value = _settings.Robot.TravelSpeed;
             _maxWristAngularVel.Value = _settings.Robot.MaxWristAngularVelocity;
             _spindleSpeed.Value = _settings.Robot.SpindleSpeed;
             int nozzleIdx = 0;
@@ -644,6 +651,7 @@ namespace CCL_Clay3DP.Settings
 
             // Robot
             _settings.Robot.FeedRate = _feedRate.Value;
+            _settings.Robot.TravelSpeed = _travelSpeed.Value;
             _settings.Robot.MaxWristAngularVelocity = _maxWristAngularVel.Value;
             _settings.Robot.SpindleSpeed = _spindleSpeed.Value;
             _settings.Robot.NozzleTool = _nozzleTool.SelectedValue?.ToString() ?? "T10";
