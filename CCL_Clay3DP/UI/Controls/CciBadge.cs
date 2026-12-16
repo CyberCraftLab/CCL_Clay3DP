@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.Reflection;
 using Eto.Drawing;
 using Eto.Forms;
 
@@ -19,7 +20,7 @@ namespace CCL_Clay3DP.UI.Controls
 {
     /// <summary>
     /// A small square pill: uppercase tracked micro-label inside a hairline
-    /// box. Used for the "Alpha 1.2" version tag, risk-zone counts, and
+    /// box. Used for the version tag (<see cref="ForPluginVersion"/>), risk-zone counts, and
     /// status chips. Auto-sizes to its text.
     ///
     /// Color follows <see cref="Kind"/>: the text and border take the kind's
@@ -50,6 +51,40 @@ namespace CCL_Clay3DP.UI.Controls
             Size = new Size(
                 (int)System.Math.Ceiling(size.Width) + PadX * 2,
                 (int)System.Math.Ceiling(size.Height) + PadY * 2);
+        }
+
+        /// <summary>
+        /// The plugin's version tag, read from the assembly's informational
+        /// version (the csproj <c>&lt;Version&gt;</c>) so it can't drift from
+        /// the release: "1.2.1-alpha" → "Alpha 1.2.1" (warning), a plain
+        /// "1.3.0" → "v1.3.0" (neutral). The SDK's "+&lt;commit&gt;" suffix
+        /// is dropped.
+        /// </summary>
+        public static CciBadge ForPluginVersion()
+        {
+            var asm = typeof(CciBadge).Assembly;
+            string version = asm
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+                .InformationalVersion;
+            if (string.IsNullOrWhiteSpace(version))
+            {
+                var v = asm.GetName().Version;
+                version = v == null ? "0.0.0" : $"{v.Major}.{v.Minor}.{v.Build}";
+            }
+
+            int plus = version.IndexOf('+');
+            if (plus >= 0) version = version.Substring(0, plus);
+
+            int dash = version.IndexOf('-');
+            if (dash < 0)
+                return new CciBadge("v" + version, BadgeKind.Neutral);
+
+            string core = version.Substring(0, dash);
+            string pre = version.Substring(dash + 1);
+            string label = pre.Length == 0
+                ? core
+                : char.ToUpperInvariant(pre[0]) + pre.Substring(1) + " " + core;
+            return new CciBadge(label, BadgeKind.Warning);
         }
 
         private Color KindColor

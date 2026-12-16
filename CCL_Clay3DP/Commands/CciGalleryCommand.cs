@@ -93,7 +93,7 @@ namespace CCL_Clay3DP.Commands
 
             // ---- Badges ----
             var badgeRow = HRow(
-                new CciBadge("Alpha 1.2", CciBadge.BadgeKind.Warning),
+                CciBadge.ForPluginVersion(),
                 new CciBadge("Done", CciBadge.BadgeKind.Success),
                 new CciBadge("3 risk zones", CciBadge.BadgeKind.Danger),
                 new CciBadge("Idle", CciBadge.BadgeKind.Neutral));

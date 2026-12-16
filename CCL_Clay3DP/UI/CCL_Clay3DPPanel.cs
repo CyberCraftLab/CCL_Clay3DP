@@ -249,44 +249,13 @@ namespace CCL_Clay3DP.UI
                 Orientation = Orientation.Horizontal,
                 Spacing = CciTheme.Space2,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Items = { BuildVersionBadge(), gear },
+                Items = { CciBadge.ForPluginVersion(), gear },
             };
 
             return new TableLayout
             {
                 Rows = { new TableRow(new TableCell(left, true), new TableCell(right)) },
             };
-        }
-
-        // Header badge text comes from the assembly's version (the csproj
-        // <Version>), so it can't drift from the release: "1.2.1-alpha" →
-        // "Alpha 1.2.1" (yellow), a plain "1.3.0" → "v1.3.0" (neutral).
-        private static CciBadge BuildVersionBadge()
-        {
-            var asm = typeof(CCL_Clay3DPPanel).Assembly;
-            string version = asm
-                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
-                .InformationalVersion;
-            if (string.IsNullOrWhiteSpace(version))
-            {
-                var v = asm.GetName().Version;
-                version = v == null ? "0.0.0" : $"{v.Major}.{v.Minor}.{v.Build}";
-            }
-
-            // The SDK may append "+<commit hash>" — not for display.
-            int plus = version.IndexOf('+');
-            if (plus >= 0) version = version.Substring(0, plus);
-
-            int dash = version.IndexOf('-');
-            if (dash < 0)
-                return new CciBadge("v" + version, CciBadge.BadgeKind.Neutral);
-
-            string core = version.Substring(0, dash);
-            string pre = version.Substring(dash + 1);
-            string label = pre.Length == 0
-                ? core
-                : char.ToUpperInvariant(pre[0]) + pre.Substring(1) + " " + core;
-            return new CciBadge(label, CciBadge.BadgeKind.Warning);
         }
 
         private CciCard BuildMaterialCard()
