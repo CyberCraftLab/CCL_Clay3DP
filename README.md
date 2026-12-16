@@ -1,6 +1,6 @@
 # CCL_Clay3DP — Rhino 8 Plugin for Clay 3D Printing
 
-**Version: Alpha 1.2.0 — NOT a release candidate. Use at your own risk.**
+**Version: Alpha 1.3.0 — NOT a release candidate. Use at your own risk.**
 
 See [CHANGELOG.md](CHANGELOG.md) for what's new in this release.
 
@@ -94,7 +94,7 @@ configuration in RoboDK.
    program using the CYARC KUKA post processor.
 
 **Workflow gating.** The Settings form is the first thing the user must
-interact with; all other workflow buttons (Slice, Analyze, Send, Preview Clay Model)
+interact with; all other workflow controls (the 01 / 02 / 03 steps, preset chips, mode switch, Run all, Preview clay)
 stay disabled until Settings has been reviewed once in the session.
 Switching between Spiral and Layer modes automatically clears the other
 mode's generated layers on the next Slice, so the Rhino Layers panel
@@ -297,7 +297,15 @@ Rhino via `_PlugInManager → Install…`.
 
 ## Using the plugin
 
-1. Open Rhino, type `CCL_Clay3DP` to show the dockable panel.
+1. Open Rhino, type `CCL_Clay3DP` to show the dockable panel. From
+   top to bottom it shows: the header (version badge and **Settings**),
+   the clay-material card, preset chips, the Spiral / Layer mode
+   switch, the numbered **01 Slice / 02 Analyze / 03 Send to RoboDK**
+   steps, **Run all** / **Preview clay**, and a status console. The
+   steps stay dimmed until Settings has been saved once, then turn
+   yellow (current) and green (done) as you work through them. The
+   preset chips and mode switch are shortcuts for the same values in
+   Settings. `CciGallery` opens a preview of every panel control.
 2. Click **Settings** to configure:
    - **Clay material**: preset (Porcelain / Stoneware / Earthenware) or
      custom bead diameter, max overhang, bond ratio, density.
@@ -312,7 +320,7 @@ Rhino via `_PlugInManager → Install…`.
    - **Build Volume (mm)**: X min/max, Y min/max, Z height of the cell
      envelope (defaults match CCL-ALTAR-01).
    - `Import…` / `Export…` round-trip the whole config to a JSON file.
-3. Click **1. Slice** — pick a Brep/Mesh in Rhino. The plugin moves
+3. In **01 Slice**, click **Pick geometry & slice** — pick a Brep/Mesh in Rhino. The plugin moves
    the picked geometry to origin (undoable with `Ctrl+Z`), then
    produces:
    - The toolpath layer (spiral or per-layer outer / bracing).
@@ -320,14 +328,18 @@ Rhino via `_PlugInManager → Install…`.
      contour).
    - The build-volume box on `3DP::Build Volume`.
    - The Print Position RGB cross on `3DP::Print Position`.
-4. Click **2. Analyze** — choose the heatmap channel (Clay, Robot, Both).
+4. In **02 Analyze**, pick the heatmap channel (Clay, Robot, Both) and
+   click **Analyze printability**.
    The geometry mesh is recolored on `3DP::Heatmap`.
-5. Click **3. Send to RoboDK** — opens RoboDK, loads the station
+5. In **03 Send to RoboDK**, click **Send to RoboDK** — opens RoboDK, loads the station
    template, adds the curve (skirt + part as one continuous path)
    under `BasePlate02`, binds it to `3DP_Template`, regenerates the
    program. All speeds, spindle, and reference frame come from the
    plugin settings. RoboDK only opens / re-sends when this button (or
-   *Run All*) is clicked — never automatically.
+   **Run all**) is clicked — never automatically.
+
+Progress and results are logged in the panel's status console and
+echoed to the Rhino command line.
 
 ## RoboDK station expectations
 
