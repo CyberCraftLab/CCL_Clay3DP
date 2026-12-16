@@ -48,6 +48,11 @@ post processor.
   Retracts are detected by a MoveL feed-rate jump
   (`RETRACT_SPEED_RATIO`, default 1.3) because RoboDK's CNC import
   turns `G0` rapids into fast MoveL; MoveJ is kept as a fallback.
+  The jump is measured against the established print speed
+  (`PRINT_SPEED_STABLE_MOVES`, default 3 moves at one feed), not the
+  previous move, so a print feed faster than the plugin's travel
+  speed (e.g. print 30 / travel 20 mm/s) is not mistaken for a
+  retract.
 - `docs/ui-redesign/`: redesign handoff notes, React prototype and
   screenshots.
 

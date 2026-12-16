@@ -42,6 +42,11 @@
 #     so the extruder is flowing again by the time the plunge completes
 #     and the first print point fires. Source G-code can leave the
 #     spindle on continuously with one M3 S<n> at program start.
+#     MoveL retracts are detected by a feed jump of more than
+#     RETRACT_SPEED_RATIO over the established print speed (the feed
+#     of PRINT_SPEED_STABLE_MOVES consecutive extruding moves), not
+#     over the previous move: the plugin's curve-follow program
+#     switches the extruder on while still at the approach speed.
 #   - Spindle decimal stripping: S<number>.0 -> S<number> for clean
 #     G-code output
 #   - MoveJ rapids emitted as G01 (linear) at F3000 (50 mm/s) instead
@@ -154,8 +159,18 @@ class RobotPost(object):
     # Speed ratio that classifies the upcoming MoveL as travel/retract.
     # RoboDK's CNC import emits G0 rapids as fast MoveL (e.g. F6000) and
     # G1 prints as slower MoveL (e.g. F3000); a jump above this ratio
-    # is the trigger to back up the S1.
+    # over the established PRINT speed is the trigger to back up the S1.
     RETRACT_SPEED_RATIO = 1.3
+
+    # Number of consecutive extruding MoveLs at the same feed needed
+    # before that feed counts as the established print speed. The
+    # retract check compares against this, NOT against the previous
+    # MoveL: the plugin's curve-follow program turns the extruder on
+    # while still at the (often slower) approach speed, and comparing
+    # the first print move against that approach move misread the
+    # start of the print as a retract whenever feed > 1.3 x travel
+    # (extruder off for the whole print, back on during the retract).
+    PRINT_SPEED_STABLE_MOVES = 3
 
     # Internal state for lead compensation
     _EXTRUDER_ON = False
@@ -164,7 +179,10 @@ class RobotPost(object):
     _EXTRUDE_SEGS = []            # buffered extrusion-on linear segments for backtracking
     _LAST_EXTRUDER_S = 500.0      # last S value with S > 1 (= resume value after a retract)
     _PENDING_RESUME_S = None      # if set, next MoveL emits this S value to resume after retract
-    _LAST_MOVEL_SPEED = None      # speed (mm/min) of the previous MoveL — used for retract feed-jump detection
+    _LAST_MOVEL_SPEED = None      # speed (mm/min) of the previous MoveL — used for retract-exit (resume) detection
+    _PRINT_SPEED = None           # established print speed (mm/min) — reference for retract-entry detection
+    _RUN_SPEED = None             # feed of the current run of consecutive extruding MoveLs
+    _RUN_COUNT = 0                # length of that run
     
     MOVE_TYPE_NONE = -1
     MOVE_NAMES = []
@@ -375,6 +393,28 @@ class RobotPost(object):
         self._EXTRUDER_ON = False
         return True
 
+    def _track_print_speed(self, speed):
+        """Count consecutive extruding MoveLs at the same feed; once a run
+        reaches PRINT_SPEED_STABLE_MOVES, that feed becomes the print
+        speed the retract check compares against."""
+        if not self._EXTRUDER_ON:
+            self._RUN_SPEED = None
+            self._RUN_COUNT = 0
+            return
+        if self._RUN_SPEED is not None and abs(speed - self._RUN_SPEED) < 1e-6:
+            self._RUN_COUNT += 1
+        else:
+            self._RUN_SPEED = speed
+            self._RUN_COUNT = 1
+        if self._RUN_COUNT >= self.PRINT_SPEED_STABLE_MOVES:
+            self._PRINT_SPEED = speed
+
+    def _reset_print_speed(self):
+        """Forget the established print speed (a new print pass starts)."""
+        self._PRINT_SPEED = None
+        self._RUN_SPEED = None
+        self._RUN_COUNT = 0
+
     def _inject_extruder_off_n_points_back(self):
         """Insert an S1 line into PROG at the position of the MoveL that's
         RETRACT_LOOKAHEAD_POINTS waypoints back from the most recent one.
@@ -436,13 +476,16 @@ class RobotPost(object):
         current_speed = self._LAST_F_MM_MIN
         last_speed = self._LAST_MOVEL_SPEED
 
-        # Entry: speed jumped above RETRACT_SPEED_RATIO × last MoveL while
-        # extruding → back up the S1 by N points, stash the resume value.
+        # Entry: speed jumped above RETRACT_SPEED_RATIO × the established
+        # print speed while extruding → back up the S1 by N points, stash
+        # the resume value. No print speed yet (= still on the approach
+        # feed right after the extruder was switched on) → no entry.
+        print_speed = self._PRINT_SPEED
         if (self._EXTRUDER_ON
                 and self._PENDING_RESUME_S is None
-                and last_speed is not None
-                and last_speed > 0
-                and current_speed > last_speed * self.RETRACT_SPEED_RATIO):
+                and print_speed is not None
+                and print_speed > 0
+                and current_speed > print_speed * self.RETRACT_SPEED_RATIO):
             self._inject_extruder_off_n_points_back()
             self._PENDING_RESUME_S = self._LAST_EXTRUDER_S
             self._EXTRUDER_ON = False
@@ -492,6 +535,7 @@ class RobotPost(object):
 
         self._LAST_XYZ = _xyz
         self._LAST_MOVEL_SPEED = current_speed
+        self._track_print_speed(current_speed)
 
         # Remember the last pose
         self.LAST_POSE = pose
@@ -660,6 +704,11 @@ class RobotPost(object):
                         return
                 self._EXTRUDER_ON = False
             else:
+                if not self._EXTRUDER_ON:
+                    # Extruder switched on (e.g. the plugin's CallPathStart
+                    # event, still at approach speed): the print speed must
+                    # be re-established from the moves that follow.
+                    self._reset_print_speed()
                 self._EXTRUDER_ON = True
                 self._LAST_EXTRUDER_S = _sval     # remember for retract resume
 
