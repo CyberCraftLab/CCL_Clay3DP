@@ -52,9 +52,10 @@ namespace CCL_Clay3DP.Commands
         {
             Title = "CCI Control Gallery — preview";
             BackgroundColor = CciTheme.Bg;
-            Padding = new Padding(CciTheme.Space4);
+            Padding = new Padding(0);
             Resizable = true;
-            MinimumSize = new Size(440, 520);
+            MinimumSize = new Size(440, 420);
+            Size = new Size(470, 640);
 
             _event = new Label
             {
@@ -123,13 +124,32 @@ namespace CCL_Clay3DP.Commands
                 },
             };
 
+            // ---- Toggle ----
+            var toggle = new CciToggle(isChecked: true);
+            toggle.CheckedChanged += (s, e) => Note("toggle → " + (toggle.Checked ? "on" : "off"));
+
+            // ---- Stepper ----
+            var stepper = new CciStepper(0.5, 20.0, 0.5, 1, "mm", value: 3.0) { Width = 150 };
+            stepper.ValueChanged += (s, e) => Note("bead ⌀ → " + stepper.Value.ToString("0.0"));
+
+            // ---- Progress ----
+            var progress = new CciProgress { Value = 0.62 };
+
+            // ---- Console ----
+            var console = new CciConsole(visibleLines: 4);
+            console.AddLine("translated 84.2mm to origin");
+            console.AddLine("spiral slice complete · 1,240 frames", CciConsole.LineKind.Success);
+            console.AddLine("Clay heatmap · 3 risk zones flagged", CciConsole.LineKind.Warn);
+            console.AddLine("ready", CciConsole.LineKind.Active);
+
             var close = new CciButton("Close", CciButton.ButtonKind.Ghost) { Width = 100 };
             close.Click += (s, e) => Close();
 
-            Content = new StackLayout
+            var body = new StackLayout
             {
                 Orientation = Orientation.Vertical,
                 Spacing = CciTheme.SectionGap,
+                Padding = new Padding(CciTheme.Space4),
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Items =
                 {
@@ -145,11 +165,29 @@ namespace CCL_Clay3DP.Commands
                     badgeRow,
                     Eyebrow("CARD"),
                     card,
+                    Eyebrow("TOGGLE / STEPPER"),
+                    HRow(toggle, stepper),
+                    Eyebrow("PROGRESS"),
+                    progress,
+                    Eyebrow("CONSOLE"),
+                    console,
+                    Eyebrow("WORKFLOW RAIL"),
+                    RailDemo(),
                     Eyebrow("EVENTS"),
                     _event,
-                    new StackLayoutItem(null, true), // spring
                     HRow(close),
                 },
+            };
+
+            // Wrap in a vertical scroller so the tall control list fits any
+            // window height.
+            Content = new Scrollable
+            {
+                Border = BorderType.None,
+                ExpandContentWidth = true,
+                ExpandContentHeight = false,
+                BackgroundColor = CciTheme.Bg,
+                Content = body,
             };
         }
 
@@ -172,6 +210,76 @@ namespace CCL_Clay3DP.Commands
             TextColor = CciTheme.Muted,
             Font = CciTheme.Sans(10, CciTheme.CciWeight.Medium),
         };
+
+        // Three stacked rail nodes (done / active / idle) with a legend, so
+        // the node states and the joining connector line are both visible.
+        private static Control RailDemo()
+        {
+            var nodes = new StackLayout
+            {
+                Orientation = Orientation.Vertical,
+                Spacing = 0,
+                Items =
+                {
+                    Sized(new CciRailNode("01", CciRailNode.NodeState.Done, true)),
+                    Sized(new CciRailNode("02", CciRailNode.NodeState.Active, true)),
+                    Sized(new CciRailNode("03", CciRailNode.NodeState.Idle, false)),
+                },
+            };
+
+            var legend = new StackLayout
+            {
+                Orientation = Orientation.Vertical,
+                Spacing = 0,
+                VerticalContentAlignment = VerticalAlignment.Top,
+                Items =
+                {
+                    RailLegend("Slice", "done"),
+                    RailLegend("Analyze", "active"),
+                    RailLegend("Send to RoboDK", "idle / locked"),
+                },
+            };
+
+            return new StackLayout
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 12,
+                Items = { nodes, new StackLayoutItem(legend, true) },
+            };
+        }
+
+        private static CciRailNode Sized(CciRailNode n)
+        {
+            n.Width = CciRailNode.ColWidth;
+            n.Height = 44;
+            return n;
+        }
+
+        private static Control RailLegend(string title, string state)
+        {
+            var stack = new StackLayout
+            {
+                Orientation = Orientation.Vertical,
+                Spacing = 1,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Items =
+                {
+                    new Label
+                    {
+                        Text = title,
+                        TextColor = CciTheme.Heading,
+                        Font = CciTheme.Sans(12, CciTheme.CciWeight.Semibold),
+                    },
+                    new Label
+                    {
+                        Text = state,
+                        TextColor = CciTheme.Muted,
+                        Font = CciTheme.Mono(10),
+                    },
+                },
+            };
+            return new Panel { Height = 44, Content = stack };
+        }
 
         private static StackLayout HRow(params Control[] controls)
         {

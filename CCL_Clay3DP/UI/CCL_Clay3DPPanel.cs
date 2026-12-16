@@ -14,6 +14,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Eto.Forms;
 using Eto.Drawing;
 using Rhino;
@@ -24,6 +25,7 @@ using CCL_Clay3DP.Analysis;
 using CCL_Clay3DP.Core;
 using CCL_Clay3DP.Models;
 using CCL_Clay3DP.Settings;
+using CCL_Clay3DP.UI.Controls;
 using CCL_Clay3DP.Zigzag;
 
 namespace CCL_Clay3DP.UI
@@ -32,9 +34,33 @@ namespace CCL_Clay3DP.UI
     public class CCL_Clay3DPPanel : Panel
     {
         private PipelineSettings _settings;
-        private Label _statusLabel;
-        private Label _detailLabel;
-        private DropDown _analysisChannel;
+
+        // ---- CCI redesign UI (Workflow Rail, Direction A) --------------
+        // Status console replaces the old status/detail labels.
+        private CciConsole _console;
+        // Analysis channel: was a DropDown, now the Clay/Robot/Both segmented.
+        private CciSegmented _analysisChannel;
+        // Rail nodes — kept as fields so the workflow handlers can drive
+        // their idle/active/done/locked state.
+        private CciRailNode _node1;
+        private CciRailNode _node2;
+        private CciRailNode _node3;
+        // Panel-level mode + preset selectors (mirror the Settings values).
+        private CciSegmented _modeSeg;
+        private CciSegmented _presetChips;
+        // Material summary card text + per-step subtitles (refreshed from settings).
+        private Label _materialPreset;
+        private Label _materialMeta;
+        private Label _sliceSub;
+        private Label _sendSub;
+        // Action buttons, gated until Settings is reviewed once.
+        private CciButton _sliceBtn;
+        private CciButton _analyzeBtn;
+        private CciButton _sendBtn;
+        private CciButton _runAllBtn;
+        private CciButton _previewBtn;
+        // Brand logo, loaded once from the embedded resource.
+        private Eto.Drawing.Bitmap _logo;
 
         private SpiralResult _lastResult;
         private GeometrySelection _lastGeometry;
@@ -113,74 +139,309 @@ namespace CCL_Clay3DP.UI
             base.Dispose(disposing);
         }
 
+        // Rebuilt for the CCI redesign (handoff Screen 1, Direction A —
+        // "Workflow Rail"). Same handlers/state as before; only the layout
+        // and the controls change. Top→bottom: header · material card ·
+        // preset chips · mode segmented · 01/02/03 rail · secondary actions ·
+        // status console. Hosted in a vertical Scrollable so it survives any
+        // dock height.
         private void BuildUI()
         {
-            // Settings button
-            var settingsButton = new Button { Text = "Settings" };
-            settingsButton.Click += OnSettingsClick;
+            BackgroundColor = CciTheme.Bg;
 
-            // Workflow buttons
-            var sliceButton = new Button { Text = "1. Slice" };
-            sliceButton.Click += OnSliceClick;
+            var header = BuildHeader();
+            var materialCard = BuildMaterialCard();
 
-            var previewClayModelButton = new Button { Text = "Preview Clay Model" };
-            previewClayModelButton.Click += OnPreviewClayModelClick;
+            _presetChips = new CciSegmented(
+                new[] { "Porcelain", "Stoneware", "Earthenware" },
+                CciSegmented.SegStyle.Chips, PresetIndex());
+            _presetChips.SelectionChanged += (s, e) => ApplyPreset(_presetChips.SelectedText);
 
-            _analysisChannel = new DropDown();
-            _analysisChannel.Items.Add("Clay");
-            _analysisChannel.Items.Add("Robot");
-            _analysisChannel.Items.Add("Both");
-            _analysisChannel.SelectedIndex = 0;
-
-            var analyzeButton = new Button { Text = "2. Analyze" };
-            analyzeButton.Click += OnAnalyzeClick;
-
-            var analyzeRow = new TableLayout
+            _modeSeg = new CciSegmented(
+                new[] { "Spiral slice", "Layer slice" },
+                CciSegmented.SegStyle.Solid, _settings.Helix.SpiralSlice ? 0 : 1);
+            _modeSeg.SelectionChanged += (s, e) =>
             {
-                Spacing = new Size(4, 0),
-                Rows = { new TableRow(new TableCell(analyzeButton, true), _analysisChannel) },
+                _settings.Helix.SpiralSlice = _modeSeg.SelectedIndex == 0;
+                RefreshStepSubs();
+                SetStatus(_settings.Helix.SpiralSlice
+                    ? "Mode set to spiral slice" : "Mode set to layer slice");
             };
 
-            var sendButton = new Button { Text = "3. Send to RoboDK" };
-            sendButton.Click += OnSendToRoboDKClick;
+            var rail = BuildRail();
+            var secondary = BuildSecondary();
+            _console = new CciConsole(visibleLines: 5);
 
-            var runAllButton = new Button { Text = "Run All" };
-            runAllButton.Click += OnRunAllClick;
-
-            // Gate the workflow — disabled until user reviews Settings once.
-            _gatedControls.Add(sliceButton);
+            // Gate the workflow — disabled until Settings is reviewed once.
+            _gatedControls.Add(_sliceBtn);
+            _gatedControls.Add(_analyzeBtn);
+            _gatedControls.Add(_sendBtn);
+            _gatedControls.Add(_runAllBtn);
+            _gatedControls.Add(_previewBtn);
             _gatedControls.Add(_analysisChannel);
-            _gatedControls.Add(analyzeButton);
-            _gatedControls.Add(sendButton);
-            _gatedControls.Add(runAllButton);
-            _gatedControls.Add(previewClayModelButton);
+            _gatedControls.Add(_presetChips);
+            _gatedControls.Add(_modeSeg);
             foreach (var c in _gatedControls) c.Enabled = false;
 
-            // Status
-            _statusLabel = new Label { Text = "Status: Open Settings to start" };
-            _detailLabel = new Label { Text = "Frames: 0  |  Issues: 0" };
-
-            Content = new TableLayout
+            var body = new StackLayout
             {
-                Spacing = new Size(0, 6),
-                Padding = new Padding(8),
-                Rows =
+                Orientation = Orientation.Vertical,
+                Spacing = CciTheme.SectionGap,
+                Padding = new Padding(CciTheme.PanelPadding),
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Items = { header, materialCard, _presetChips, _modeSeg, rail, secondary, _console },
+            };
+
+            Content = new Scrollable
+            {
+                Border = BorderType.None,
+                ExpandContentWidth = true,
+                ExpandContentHeight = false,
+                BackgroundColor = CciTheme.Bg,
+                Content = body,
+            };
+
+            RefreshFromSettings();
+            ApplyReviewedState();
+            _console.AddLine("Open Settings to begin", CciConsole.LineKind.Warn);
+        }
+
+        // ---- Workflow-rail builders -----------------------------------
+
+        private Control BuildHeader()
+        {
+            _logo = LoadLogoBitmap();
+            var logoView = new Drawable { Size = new Size(24, 24) };
+            logoView.Paint += (s, e) =>
+            {
+                // Black signet reads on a light disc (matches the design's
+                // circular lockup), and survives the dark panel background.
+                e.Graphics.FillEllipse(CciTheme.Heading, 0, 0, 24, 24);
+                if (_logo != null)
+                    e.Graphics.DrawImage(_logo, new RectangleF(2, 2, 20, 20));
+            };
+
+            var wordmark = new StackLayout
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 0,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Items =
                 {
-                    new TableRow(settingsButton),
-                    new TableRow(new Divider()),
-                    new TableRow(sliceButton),
-                    new TableRow(analyzeRow),
-                    new TableRow(sendButton),
-                    new TableRow(new Divider()),
-                    new TableRow(runAllButton),
-                    new TableRow(new Divider()),
-                    new TableRow(previewClayModelButton),
-                    new TableRow(new Divider()),
-                    new TableRow(_statusLabel),
-                    new TableRow(_detailLabel),
-                    null, // fill remaining space
+                    new Label { Text = "Clay", TextColor = CciTheme.Heading, Font = CciTheme.Sans(16, CciTheme.CciWeight.Semibold) },
+                    new Label { Text = "3DP", TextColor = CciTheme.Accent, Font = CciTheme.Sans(16, CciTheme.CciWeight.Semibold) },
                 },
             };
+
+            var left = new StackLayout
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = CciTheme.Space2,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Items = { logoView, wordmark },
+            };
+
+            var gear = new CciButton("Settings", CciButton.ButtonKind.Ghost) { Width = 84 };
+            gear.Click += OnSettingsClick;
+
+            var right = new StackLayout
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = CciTheme.Space2,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Items = { new CciBadge("Alpha 1.2", CciBadge.BadgeKind.Warning), gear },
+            };
+
+            return new TableLayout
+            {
+                Rows = { new TableRow(new TableCell(left, true), new TableCell(right)) },
+            };
+        }
+
+        private CciCard BuildMaterialCard()
+        {
+            _materialPreset = new Label { TextColor = CciTheme.Heading, Font = CciTheme.Sans(14, CciTheme.CciWeight.Semibold) };
+            _materialMeta = new Label { TextColor = CciTheme.Muted, Font = CciTheme.Mono(10) };
+            return new CciCard
+            {
+                Content = new StackLayout
+                {
+                    Orientation = Orientation.Vertical,
+                    Spacing = 2,
+                    Items =
+                    {
+                        new Label { Text = "CLAY MATERIAL", TextColor = CciTheme.Muted, Font = CciTheme.Sans(10, CciTheme.CciWeight.Medium) },
+                        _materialPreset,
+                        _materialMeta,
+                    },
+                },
+            };
+        }
+
+        private Control BuildRail()
+        {
+            // 01 — Slice
+            _node1 = new CciRailNode("01", CciRailNode.NodeState.Locked, connectorBelow: true);
+            _sliceSub = StepSub();
+            _sliceBtn = new CciButton("Pick geometry & slice", CciButton.ButtonKind.Primary);
+            _sliceBtn.Click += OnSliceClick;
+            var body1 = StepBody("Slice", _sliceSub, _sliceBtn);
+
+            // 02 — Analyze
+            _node2 = new CciRailNode("02", CciRailNode.NodeState.Locked, connectorBelow: true);
+            _analysisChannel = new CciSegmented(
+                new[] { "Clay", "Robot", "Both" }, CciSegmented.SegStyle.Solid, 0);
+            _analyzeBtn = new CciButton("Analyze printability", CciButton.ButtonKind.Ghost);
+            _analyzeBtn.Click += OnAnalyzeClick;
+            var analyzeSub = StepSub();
+            analyzeSub.Text = "Printability heatmap on the mesh";
+            var body2 = StepBody("Analyze", analyzeSub, _analysisChannel, _analyzeBtn);
+
+            // 03 — Send to RoboDK
+            _node3 = new CciRailNode("03", CciRailNode.NodeState.Locked, connectorBelow: false);
+            _sendSub = StepSub();
+            _sendBtn = new CciButton("Send to RoboDK", CciButton.ButtonKind.Primary);
+            _sendBtn.Click += OnSendToRoboDKClick;
+            var body3 = StepBody("Send to RoboDK", _sendSub, _sendBtn);
+
+            RefreshStepSubs();
+
+            // Vertical spacing 0 so the rail-node connectors run continuously
+            // from one step into the next.
+            return new TableLayout
+            {
+                Spacing = new Size(10, 0),
+                Rows =
+                {
+                    new TableRow(new TableCell(_node1), new TableCell(body1, true)),
+                    new TableRow(new TableCell(_node2), new TableCell(body2, true)),
+                    new TableRow(new TableCell(_node3), new TableCell(body3, true)),
+                },
+            };
+        }
+
+        private Control BuildSecondary()
+        {
+            _runAllBtn = new CciButton("Run all", CciButton.ButtonKind.Ghost);
+            _runAllBtn.Click += OnRunAllClick;
+            _previewBtn = new CciButton("Preview clay", CciButton.ButtonKind.Ghost);
+            _previewBtn.Click += OnPreviewClayModelClick;
+            return new TableLayout
+            {
+                Spacing = new Size(CciTheme.Space2, 0),
+                Rows = { new TableRow(new TableCell(_runAllBtn, true), new TableCell(_previewBtn, true)) },
+            };
+        }
+
+        private static Label StepSub()
+        {
+            return new Label { TextColor = CciTheme.Muted, Font = CciTheme.Mono(10) };
+        }
+
+        private static Control StepBody(string title, params Control[] controls)
+        {
+            var stack = new StackLayout
+            {
+                Orientation = Orientation.Vertical,
+                Spacing = CciTheme.Space1 + 2,
+                Padding = new Padding(0, 2, 0, 12),
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            };
+            stack.Items.Add(new Label
+            {
+                Text = title,
+                TextColor = CciTheme.Heading,
+                Font = CciTheme.Sans(13, CciTheme.CciWeight.Semibold),
+            });
+            foreach (var c in controls)
+                stack.Items.Add(c);
+            return stack;
+        }
+
+        // ---- State / refresh helpers ----------------------------------
+
+        private int PresetIndex()
+        {
+            switch (_settings.Clay.PresetName)
+            {
+                case "Porcelain": return 0;
+                case "Earthenware": return 2;
+                default: return 1; // Stoneware (and Custom) land on Stoneware
+            }
+        }
+
+        // Apply a preset's derived fields to the in-memory settings, leaving
+        // the user's water % / shrinkage choices intact (mirrors the Settings
+        // dialog's OnPresetChanged, which only touches preset-derived values).
+        private void ApplyPreset(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return;
+            var preset = ClayPresets.Get(name);
+            _settings.Clay.PresetName = preset.PresetName;
+            _settings.Clay.BeadDiameter = preset.BeadDiameter;
+            _settings.Clay.MaxOverhangAngle = preset.MaxOverhangAngle;
+            _settings.Clay.MaterialDensity = preset.MaterialDensity;
+            _settings.Clay.MinLayerBondRatio = preset.MinLayerBondRatio;
+            RefreshMaterialCard();
+            SetStatus($"Preset set to {preset.PresetName}");
+        }
+
+        private void RefreshMaterialCard()
+        {
+            _materialPreset.Text = string.IsNullOrEmpty(_settings.Clay.PresetName)
+                ? "Custom" : _settings.Clay.PresetName;
+            string shrink = (_settings.Clay.EnableShrinkageCompensation
+                             && _settings.Clay.ShrinkagePercent > 0)
+                ? $"  ·  +{_settings.Clay.ShrinkagePercent:0.#}% shrink" : string.Empty;
+            _materialMeta.Text =
+                $"⌀{_settings.Clay.BeadDiameter:0.#}mm  ·  {_settings.Clay.MaxOverhangAngle:0}° max{shrink}";
+        }
+
+        private void RefreshStepSubs()
+        {
+            _sliceSub.Text =
+                $"{(_settings.Helix.SpiralSlice ? "Spiral" : "Layer")}  ·  " +
+                $"{_settings.Helix.LayerHeight:0.#}mm layer  ·  " +
+                $"{(_settings.Helix.DirectionCCW ? "CCW" : "CW")}";
+            _sendSub.Text =
+                $"Nozzle {_settings.Robot.NozzleTool}  ·  " +
+                $"{_settings.Robot.FeedRate:0}mm/s  ·  S{_settings.Robot.SpindleSpeed:0}";
+        }
+
+        // Pull panel selectors + readouts back in line with _settings (after
+        // a settings save, or at first build). Quiet selector sets so we don't
+        // re-fire ApplyPreset / mode handlers.
+        private void RefreshFromSettings()
+        {
+            _presetChips.SetSelectedQuiet(PresetIndex());
+            _modeSeg.SetSelectedQuiet(_settings.Helix.SpiralSlice ? 0 : 1);
+            RefreshMaterialCard();
+            RefreshStepSubs();
+        }
+
+        // Drive the locked vs. unlocked look from _settingsReviewed. Locked:
+        // all three nodes dimmed. Unlocked: step 01 active, 02/03 idle.
+        private void ApplyReviewedState()
+        {
+            bool r = _settingsReviewed;
+            _node1.State = r ? CciRailNode.NodeState.Active : CciRailNode.NodeState.Locked;
+            _node2.State = r ? CciRailNode.NodeState.Idle : CciRailNode.NodeState.Locked;
+            _node3.State = r ? CciRailNode.NodeState.Idle : CciRailNode.NodeState.Locked;
+            // Cci controls read Enabled in Paint but don't auto-repaint on the
+            // Enabled flag flipping — nudge them.
+            foreach (var c in _gatedControls) c.Invalidate();
+        }
+
+        private static Eto.Drawing.Bitmap LoadLogoBitmap()
+        {
+            try
+            {
+                var asm = Assembly.GetExecutingAssembly();
+                using (var s = asm.GetManifestResourceStream("CCL_Clay3DP.CCLogo.png"))
+                    if (s != null) return new Eto.Drawing.Bitmap(s);
+            }
+            catch { /* fall through — header just shows the light disc */ }
+            return null;
         }
 
         // Layers the plugin generates during Spiral Slice and Analyze.
@@ -221,6 +482,11 @@ namespace CCL_Clay3DP.UI
                 _settingsReviewed = true;
                 foreach (var c in _gatedControls) c.Enabled = true;
             }
+
+            // Re-sync the panel selectors/readouts with the (possibly changed)
+            // settings, and refresh the locked/active node look.
+            RefreshFromSettings();
+            ApplyReviewedState();
 
             SetStatus("Settings saved");
 
@@ -590,6 +856,14 @@ namespace CCL_Clay3DP.UI
                     NotifyPostSliceBuildVolumeOverflow(postOverflow);
                     SetStatus("Toolpath exceeds build volume — Send to RoboDK blocked");
                 }
+            }
+
+            // Rail: a successful slice marks step 01 done and activates 02.
+            if (_lastResult != null && _lastResult.Frames.Count > 0)
+            {
+                _node1.State = CciRailNode.NodeState.Done;
+                if (_settingsReviewed && _node2.State != CciRailNode.NodeState.Done)
+                    _node2.State = CciRailNode.NodeState.Active;
             }
         }
 
@@ -1241,6 +1515,7 @@ namespace CCL_Clay3DP.UI
 
                 SetStatus($"Analysis ({channel}) complete");
                 SetDetail(_lastResult.Frames.Count, 0);
+                _node2.State = CciRailNode.NodeState.Done;
             }
             catch (Exception ex)
             {
@@ -1331,6 +1606,7 @@ namespace CCL_Clay3DP.UI
                 try { System.IO.File.Delete(jsonPath); } catch { }
 
                 SetStatus($"Sent {_lastResult.Frames.Count} targets to RoboDK");
+                _node3.State = CciRailNode.NodeState.Done;
                 _hasSentToRoboDK = true;
             }
             catch (Exception ex)
@@ -2625,7 +2901,7 @@ namespace CCL_Clay3DP.UI
 
         private void SetStatus(string message)
         {
-            _statusLabel.Text = $"Status: {message}";
+            _console?.AddLine(message);
             RhinoApp.WriteLine($"[CCL_Clay3DP] {message}");
         }
 
@@ -2640,7 +2916,7 @@ namespace CCL_Clay3DP.UI
 
         private void SetDetail(int frames, int issues)
         {
-            _detailLabel.Text = $"Frames: {frames}  |  Issues: {issues}";
+            _console?.AddLine($"frames {frames}  ·  issues {issues}", CciConsole.LineKind.Success);
         }
     }
 

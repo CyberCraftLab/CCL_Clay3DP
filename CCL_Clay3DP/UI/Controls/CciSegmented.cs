@@ -85,6 +85,17 @@ namespace CCL_Clay3DP.UI.Controls
             get { return _items.Count == 0 ? null : _items[_selected]; }
         }
 
+        /// <summary>Set the selection without raising
+        /// <see cref="SelectionChanged"/> — for syncing the control to an
+        /// external value (e.g. loaded settings) without re-firing handlers.</summary>
+        public void SetSelectedQuiet(int index)
+        {
+            int v = Clamp(index);
+            if (v == _selected) return;
+            _selected = v;
+            Invalidate();
+        }
+
         private int Clamp(int i)
         {
             if (_items.Count == 0) return 0;
