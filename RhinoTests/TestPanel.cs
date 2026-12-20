@@ -80,8 +80,13 @@ namespace CCL_Clay3DP.RhinoTests
         protected override double? AskBracingDepth() => BracingDepth;
         protected override bool IsRoboDKRunning() => false;
 
-        protected override void SendToRobot(string framesJsonPath)
+        /// <summary>Calls back like RoboDK does when it is done.</summary>
+        public Action<RoboDK.SendResult> Answer;
+
+        protected override void SendToRobot(
+            string framesJsonPath, Action<RoboDK.SendResult> finished)
         {
+            Answer = finished;
             Sent++;
             SentFrames = File.ReadAllText(framesJsonPath);
         }

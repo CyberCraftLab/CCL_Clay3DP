@@ -63,7 +63,8 @@ CCL_Clay3DP/
 │   └── ClayPreview.cs             # Preview clay: bead tubes + clay render material
 ├── RoboDK/
 │   ├── FrameSerializer.cs         # SpiralResult.Frames → JSON for the Python script
-│   └── RoboDKSubprocess.cs        # Runs the Python script via cmd.exe; Python connects to RoboDK
+│   ├── RoboDKSubprocess.cs        # Runs the Python script via cmd.exe; Python connects to RoboDK
+│   └── SendResult.cs              # Reads the result line from the script's log
 └── Zigzag/                         # Outer Wall Bracing (Layer Slice mode)
     └── ZigzagGenerator.cs          # Triangle-wave + cosine-wave bracing generators
                                     # (BuildSingleContour, BuildSinusoidalSingleContour)
@@ -277,10 +278,13 @@ flowchart TD
     Python --> LoadStation[setParam Unsaved=0<br/>CloseStation<br/>AddFile station_template.rdk]
     LoadStation --> AddCurve[AddCurve<br/>combined skirt+spiral curve]
     AddCurve --> Bind[Find 3DP_Template machining item<br/>setMachiningParameters with curve]
-    Bind --> Done([Program generated in RoboDK])
-    Cmd --> Wait5s[C# WaitForExit 5000ms<br/>only catches fast failures]
-    Wait5s -.-> Hand[Hand off to background<br/>Python keeps running]
+    Bind --> Result[Script writes a RESULT line to its log]
+    Cmd --> Wait5s[C# waits up to 5 s<br/>then Rhino is usable again]
+    Result -.-> Poll[Background task finds the RESULT line]
+    Poll --> Answer([OnSendFinished: program ready,<br/>incomplete, none, or transfer failed])
 ```
+
+**RoboDK's answer:** `setMachiningParameters` returns 1.0 when the robot can follow the whole path and a negative number when it can't (measured with RoboDK 6: -2 when part of the path is out of reach, -5 when the start is). With -2 RoboDK still creates a program, which is valid by itself but stops partway, so the status decides, not `prog.Valid()`. The log is polled because a script that had to start RoboDK keeps running until RoboDK is closed.
 
 ### 4a. Post processor (in RoboDK, after the plugin hands off)
 

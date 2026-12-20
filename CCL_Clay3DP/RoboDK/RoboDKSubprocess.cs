@@ -15,6 +15,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Threading.Tasks;
 using CCL_Clay3DP.Models;
 
 namespace CCL_Clay3DP.RoboDK
@@ -27,8 +28,12 @@ namespace CCL_Clay3DP.RoboDK
         ///
         /// The script reads the frame JSON, connects to RoboDK, creates
         /// robot targets from each frame, and builds a program.
+        ///
+        /// Returns while RoboDK may still be working. <paramref name="finished"/>
+        /// is called on the UI thread once the result is known.
         /// </summary>
-        public static void SendFrames(string framesJsonPath, RobotSettings settings)
+        public static void SendFrames(
+            string framesJsonPath, RobotSettings settings, Action<SendResult> finished)
         {
             string pythonExe = settings.RoboDKPythonExe;
             string apiPath = settings.RoboDKApiPath;
@@ -72,18 +77,25 @@ namespace CCL_Clay3DP.RoboDK
                 WindowStyle = ProcessWindowStyle.Hidden,
             });
 
-            // Wait briefly for the station to load, then return.
-            // The Python script continues running in the background —
-            // it will finish the machining project generation on its own.
-            // Any errors will be in the log file.
-            bool started = proc.WaitForExit(5000); // wait up to 5s for quick failures
-            if (started && proc.ExitCode != 0)
+            // Loading the station and building the program can take a while;
+            // report as soon as the result is in the log. If the script had to
+            // start RoboDK, it keeps running until RoboDK is closed.
+            var answered = Task.Run(() =>
             {
-                string log = ReadLogSafely(logPath);
-                throw new Exception(
-                    $"RoboDK script failed (exit {proc.ExitCode}).\n" +
-                    $"Log: {logPath}\n{log}");
-            }
+                while (!proc.WaitForExit(300)
+                    && !SendResult.IsIn(ReadLogSafely(logPath))) { }
+            });
+            answered.ContinueWith(_ =>
+            {
+                int exitCode = proc.HasExited ? proc.ExitCode : 0;
+                var result = SendResult.FromLog(exitCode, ReadLogSafely(logPath));
+                proc.Dispose();
+                Rhino.RhinoApp.InvokeOnUiThread(finished, result);
+            });
+
+            // The caller deletes the frames file next, so give the script
+            // time to read it.
+            answered.Wait(5000);
 
             // Don't delete scriptPath or logPath here — the Python process
             // may still be using them. Each run uses a unique timestamp in
@@ -129,6 +141,20 @@ namespace CCL_Clay3DP.RoboDK
             return $@"
 import sys
 import json
+import traceback
+
+# SendResult.cs reads this line. One write, so that RoboDK's own output
+# can't end up in the middle of it.
+def report(result):
+    sys.stdout.write(f'\nRESULT {{result}}\n')
+    sys.stdout.flush()
+
+def report_error(kind, error, trace):
+    traceback.print_exception(kind, error, trace)
+    message = ' '.join(str(error).split())
+    report(f'failed: {{kind.__name__}}: {{message}}')
+
+sys.excepthook = report_error
 
 sys.path.insert(0, {apiPathLit})
 from robodk import robolink, robomath
@@ -368,12 +394,15 @@ if prog is not None and prog.Valid():
 
 rdk.Render(True)
 
-if status == 0:
-    print(f'Program generated successfully from template')
+# The status is 1.0 when the robot can follow the whole path and negative
+# when it can't. RoboDK may then still create a program that stops partway.
+print(f'Status: {{status}}')
+if prog is None or not prog.Valid():
+    report('no program')
+elif status < 1.0:
+    report('incomplete')
 else:
-    print(f'Program generated with status {{status}} (check RoboDK for warnings)')
-
-print('Done')
+    report('ready')
 ";
         }
     }

@@ -1144,16 +1144,17 @@ namespace CCL_Clay3DP.UI
                     combinedFrames, _settings.Robot,
                     _settings.Helix.LayerHeight, followNormal);
 
-                SetStatus("Sending to RoboDK...");
+                // Said before sending, because the answer may come at once.
+                SetStatus($"Sending {_lastResult.Frames.Count} targets. RoboDK is building the program...");
                 RhinoApp.Wait();
 
-                SendToRobot(jsonPath);
+                _node3.State = CciRailNode.NodeState.Active;
+                int send = ++_sendCount;
+                SendToRobot(jsonPath, result => OnSendFinished(send, result));
 
                 // Clean up temp file
                 try { System.IO.File.Delete(jsonPath); } catch { }
 
-                SetStatus($"Sent {_lastResult.Frames.Count} targets to RoboDK");
-                _node3.State = CciRailNode.NodeState.Done;
                 _hasSentToRoboDK = true;
             }
             catch (Exception ex)
@@ -1162,6 +1163,26 @@ namespace CCL_Clay3DP.UI
                 RhinoApp.WriteLine($"[CCL_Clay3DP] RoboDK failed: {ex}");
             }
         }
+
+        // RoboDK has built the program, or failed to, possibly long after Send.
+        private void OnSendFinished(int send, RoboDK.SendResult result)
+        {
+            if (IsDisposed || send != _sendCount) return; // sent again since
+            if (result.ProgramReady)
+            {
+                _console.AddLine("RoboDK: the program is ready", CciConsole.LineKind.Success);
+                _node3.State = CciRailNode.NodeState.Done;
+                return;
+            }
+            _console.AddLine(result.Problem, CciConsole.LineKind.Warn);
+            RhinoApp.WriteLine($"[CCL_Clay3DP] {result.Problem}");
+            _node3.State = CciRailNode.NodeState.Active;
+            ShowMessage(result.Problem, "CCL_Clay3DP — No complete program in RoboDK",
+                MessageBoxButtons.OK, MessageBoxType.Warning);
+        }
+
+        // Tells the result of the latest send from those of earlier ones.
+        private int _sendCount;
 
         // RoboDK holds a program from this session that the user has not yet
         // been told is out of date (see RegenerateAfterSettingsChange).
@@ -1599,8 +1620,9 @@ namespace CCL_Clay3DP.UI
             }
         }
 
-        protected virtual void SendToRobot(string framesJsonPath) =>
-            RoboDK.RoboDKSubprocess.SendFrames(framesJsonPath, _settings.Robot);
+        protected virtual void SendToRobot(
+            string framesJsonPath, Action<RoboDK.SendResult> finished) =>
+            RoboDK.RoboDKSubprocess.SendFrames(framesJsonPath, _settings.Robot, finished);
 
         private void SetStatus(string message)
         {

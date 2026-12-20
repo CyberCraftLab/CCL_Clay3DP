@@ -18,6 +18,7 @@ using System.Linq;
 using System.Reflection;
 using CCL_Clay3DP.Analysis;
 using CCL_Clay3DP.Models;
+using CCL_Clay3DP.RoboDK;
 using CCL_Clay3DP.Settings;
 using CCL_Clay3DP.UI.Controls;
 using Eto.Forms;
@@ -49,6 +50,7 @@ namespace CCL_Clay3DP.RhinoTests
             if (group == Groups[0])
             {
                 SendOnlyWhatMatches();
+                RoboDKsAnswer();
                 BuildVolumeLimits();
                 EditedPart();
                 RunAllOnlySendsThePickedPart();
@@ -114,6 +116,37 @@ namespace CCL_Clay3DP.RhinoTests
                 _check.True("part too tall: not sent", !panel.Send());
                 _check.Equal("part too tall: told",
                     "Send blocked — toolpath out of bounds", panel.Messages.LastOrDefault());
+            }
+        }
+
+        private static void RoboDKsAnswer()
+        {
+            using (var panel = Sliced("box"))
+            {
+                CciRailNode.NodeState Step3() => panel.Get<CciRailNode>("_node3").State;
+                var ready = SendResult.FromLog(0, "RESULT ready");
+                var incomplete = SendResult.FromLog(0, "RESULT incomplete");
+
+                panel.Send();
+                _check.Contains("sent: says", "RoboDK is building the program", panel.LastStatus);
+                _check.True("sent: step 3 not done yet", Step3() != CciRailNode.NodeState.Done);
+                panel.Answer(ready);
+                _check.Equal("ready: says", "RoboDK: the program is ready", panel.LastStatus);
+                _check.Equal("ready: step 3", CciRailNode.NodeState.Done, Step3());
+                _check.Equal("ready: messages", 0, panel.Messages.Count);
+
+                panel.Send();
+                _check.True("sent again: step 3 not done yet", Step3() != CciRailNode.NodeState.Done);
+                panel.Answer(incomplete);
+                _check.Contains("incomplete: says", "Don't print it", panel.LastStatus);
+                _check.True("incomplete: step 3 not done", Step3() != CciRailNode.NodeState.Done);
+                _check.Equal("incomplete: messages", 1, panel.Messages.Count);
+
+                panel.Send();
+                var first = panel.Answer;
+                panel.Send();
+                first(ready);
+                _check.True("answer to an earlier send: ignored", Step3() != CciRailNode.NodeState.Done);
             }
         }
 

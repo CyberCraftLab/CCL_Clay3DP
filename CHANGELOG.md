@@ -28,6 +28,11 @@ while the plugin is pre-release.
 
 ### Changed
 
+- **The panel reports what RoboDK made of the toolpath.** Step 03 turns green
+  only when the program is ready. A message appears when the program is
+  incomplete, when RoboDK could not create one, or when the transfer failed.
+  Before, the panel only said "Sent", and RoboDK's log called every good
+  program a possible problem.
 - **The panel is ready to use right away.** It no longer asks for Settings
   every session, only on a fresh install, when the saved settings can't be
   read, or when the layer height is larger than the bead. The steps also
