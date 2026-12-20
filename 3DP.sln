@@ -1,8 +1,13 @@
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CCL_Clay3DP", "CCL_Clay3DP\CCL_Clay3DP.csproj", "{A4D69A79-8A92-8F79-01C6-DC011E6267EC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CCL_Clay3DP.Tests", "Tests\CCL_Clay3DP.Tests.csproj", "{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -14,9 +19,16 @@ Global
 		{A4D69A79-8A92-8F79-01C6-DC011E6267EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A4D69A79-8A92-8F79-01C6-DC011E6267EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{A4D69A79-8A92-8F79-01C6-DC011E6267EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {6CCAD0C0-50E1-4932-BF70-2B1A28170E8D}

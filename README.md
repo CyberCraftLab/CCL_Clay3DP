@@ -300,6 +300,17 @@ dotnet build
 The output DLL lands in `bin\Debug\CCL_Clay3DP.dll`. Load it in
 Rhino via `_PlugInManager → Install…`.
 
+The tests that don't need Rhino (settings, presets, the RoboDK script)
+run from the repository root; they need `python` on the PATH:
+
+```bash
+dotnet test Tests
+```
+
+GitHub runs the build, these tests and a syntax check of the post
+processor on every pull request. Slicing is not covered there, because
+it needs Rhino.
+
 ## Using the plugin
 
 1. Open Rhino, type `CCL_Clay3DP` to show the dockable panel. From
