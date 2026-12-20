@@ -1,0 +1,44 @@
+# Builds the plugin and runs the tests that don't need Rhino, on every
+# pull request and every push to main.
+#
+# Slicing is not tested here: it needs Rhino and a Rhino licence.
+
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: windows-latest # the plugin targets .NET Framework 4.8
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10" # the version RoboDK runs the post with
+
+      - name: Build the plugin
+        run: dotnet build CCL_Clay3DP -c Release
+
+      - name: Run the tests
+        run: dotnet test Tests -c Release
+
+      - name: Check the post processor's syntax
+        shell: bash
+        run: |
+          for f in PostProcessor/*.py; do
+            echo "$f"
+            python -m py_compile "$f"
+          done
