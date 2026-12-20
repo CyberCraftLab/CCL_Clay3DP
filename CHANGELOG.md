@@ -15,6 +15,10 @@ while the plugin is pre-release.
 - **Analyze says how much is too steep**: the share of the surface steeper
   than the clay's max overhang, without the flat bottom and top. It replaces
   the "issues 0" that was always shown.
+- **Settings warns while you type.** A layer height larger than the bead is
+  marked in red and blocks OK, because it can't be sliced. An extruder speed
+  below S50, a RoboDK or station file that isn't there and an empty station
+  template are warnings only.
 
 ### Changed
 

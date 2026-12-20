@@ -24,5 +24,10 @@ namespace CCL_Clay3DP.Models
         // Issue #10 — opt-in multi-layer base (skirt + contour + infill)
         // for closed-loop / vase-style parts.
         public BaseSettings Base { get; set; } = new BaseSettings();
+
+        /// <summary>Such a slice is refused: the bead would not bond to the
+        /// layer below. Equal is fine (layer == bead).</summary>
+        public static bool LayerExceedsBead(double layerHeight, double beadDiameter) =>
+            layerHeight > beadDiameter + 1e-6;
     }
 }

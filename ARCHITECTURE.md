@@ -163,7 +163,7 @@ flowchart TD
 - `_slicing` — while a slice runs or waits for an answer in the command line, Settings, the chips, the mode switch and a second slice are refused (`RefuseWhileSlicing`). A geometry-change rebuild waits until it is done.
 - `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d). When true, Send shows a "robot would crash" popup and refuses to run. RunAll stops before Analyze, the summary and Send.
 - **Outdated toolpath** — Send refuses when `_partChangedSinceSlice` is set or `SlicingSettingsKey(_settings)` differs from `_lastSliceSettingsKey`. Speeds and nozzle are not part of the key; they are applied when sending.
-- **Layer height ≤ bead diameter** (Slice 5a) — checked at the top of RunPipeline (and again at the top of OnPreviewClayModelClick). Layer height larger than bead diameter is physically impossible (clay can't span a vertical gap larger than itself); rejected with an explanatory popup before any state changes.
+- **Layer height ≤ bead diameter** (Slice 5a) — checked at the top of RunPipeline (and again at the top of OnPreviewClayModelClick). Layer height larger than bead diameter is physically impossible (clay can't span a vertical gap larger than itself); rejected with an explanatory popup before any state changes. Settings checks the same rule (`PipelineSettings.LayerExceedsBead`) while the user types and disables OK.
 - **Outer Wall Bracing requires ruled geometry** — checked inside RunPipeline. Layer mode + bracing on free-form geometry is rejected before any state changes.
 
 ---
@@ -318,6 +318,8 @@ flowchart LR
 ```
 
 If `settings.json` can't be read, `Load` returns defaults and sets `LoadProblem`; the panel tells the user, and the next `Save` first moves the old file to `settings.unreadable-<date>.json`.
+
+`SettingsDialog.CheckValues` runs on every change of a checked field and after loading or importing. It shows notes below the fields; only values that can't be sliced disable OK.
 
 ### PipelineSettings composition
 

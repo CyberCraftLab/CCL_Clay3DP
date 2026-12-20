@@ -13,6 +13,7 @@
 // limitations under the License.
 
 using System;
+using System.IO;
 using System.Linq;
 using Eto.Forms;
 using Eto.Drawing;
@@ -73,6 +74,16 @@ namespace CCL_Clay3DP.Settings
         private NumericStepper _buildVolumeDepth;
         private NumericStepper _buildVolumeHeight;
 
+        // Live checks, see CheckValues. Each note sits below its field and is
+        // hidden while there is nothing to say.
+        private readonly Label _layerHeightNote = CreateNote(Colors.Red);
+        private readonly Label _spindleNote = CreateNote(WarningColor);
+        private readonly Label _roboDKExeNote = CreateNote(WarningColor);
+        private readonly Label _stationNote = CreateNote(WarningColor);
+        private readonly Label _blockedNote = CreateNote(Colors.Red); // next to OK
+        private Button _okButton;
+        private static readonly Color WarningColor = Color.FromArgb(0xA8, 0x50, 0x00);
+
         // Set to true while we programmatically toggle the
         // _spiralFollowsCurveNormalCheck checkbox (LoadValues, mode-switch
         // force-uncheck, or post-warning revert) so the user-facing warning
@@ -89,6 +100,55 @@ namespace CCL_Clay3DP.Settings
 
             BuildUI();
             LoadValues();
+
+            _beadDiameter.ValueChanged += (s, e) => CheckValues();
+            _layerHeight.ValueChanged += (s, e) => CheckValues();
+            _spindleSpeed.ValueChanged += (s, e) => CheckValues();
+            _roboDKExePath.TextChanged += (s, e) => CheckValues();
+            _stationTemplatePath.TextChanged += (s, e) => CheckValues();
+        }
+
+        /// <summary>
+        /// Show problems while the user types. OK is only blocked for values
+        /// that can't be sliced; everything else is a warning.
+        /// </summary>
+        private void CheckValues()
+        {
+            bool tooHigh = PipelineSettings.LayerExceedsBead(
+                _layerHeight.Value, _beadDiameter.Value);
+            SetNote(_layerHeightNote, tooHigh
+                ? $"Larger than the bead ({_beadDiameter.Value:0.#} mm)" : null);
+            SetNote(_blockedNote, tooHigh
+                ? "Can't slice: the layer height is larger than the bead." : null);
+            _okButton.Enabled = !tooHigh;
+
+            SetNote(_spindleNote, _spindleSpeed.Value < 50
+                ? "The extruder may not turn below S50" : null);
+            SetNote(_roboDKExeNote, IsMissingFile(_roboDKExePath.Text)
+                ? "File not found" : null);
+            SetNote(_stationNote,
+                string.IsNullOrWhiteSpace(_stationTemplatePath.Text)
+                    ? "Empty: uses the station open in RoboDK"
+                : IsMissingFile(_stationTemplatePath.Text)
+                    ? "File not found" : null);
+        }
+
+        // Network paths are not checked: a half-typed server name would
+        // freeze the dialog until Windows gives up looking for it.
+        private static bool IsMissingFile(string path)
+        {
+            path = path?.Trim();
+            return !string.IsNullOrEmpty(path)
+                && !path.StartsWith(@"\\") && !File.Exists(path);
+        }
+
+        private static Label CreateNote(Color color) =>
+            new Label { TextColor = color, Visible = false };
+
+        private static void SetNote(Label note, string text)
+        {
+            note.Text = text ?? string.Empty;
+            note.Visible = text != null;
         }
 
         private void BuildUI()
@@ -251,6 +311,7 @@ namespace CCL_Clay3DP.Settings
                         LabeledRow("Layer height (mm)", _layerHeight,
                             "Vertical distance between layers. For clay, typically " +
                             "0.5x-1.0x the bead diameter."),
+                        new TableRow(null, _layerHeightNote),
                         LabeledRow("Direction", _directionDropDown,
                             "CCW: counter-clockwise spiral / contour winding. CW: clockwise."),
                         LabeledRow("Frame spacing (mm)", _frameSpacingMm,
@@ -361,12 +422,15 @@ namespace CCL_Clay3DP.Settings
                             "CCL-ALTAR-01 calibration, RPM = 0.386*S + 14.94 for S >= 50; " +
                             "sweet spot S = 116-428 (1-3 rot/s). Front-panel ratio pot " +
                             "must be at 1."),
+                        new TableRow(null, _spindleNote),
                         BrowseRow("RoboDK executable", _roboDKExePath, browseDKExe,
                             "Full path to RoboDK.exe. Use the Browse button if unsure."),
+                        new TableRow(null, _roboDKExeNote),
                         BrowseRow("Station template", _stationTemplatePath, browseStation,
                             "Path to the .rdk station file used as the starting point for " +
                             "each slice. Should contain your robot, build plate, and tool " +
                             "calibrations."),
+                        new TableRow(null, _stationNote),
                         LabeledRow("Project name", _projectName,
                             "Name used for the spawned RoboDK project - also affects output " +
                             "file naming."),
@@ -375,8 +439,8 @@ namespace CCL_Clay3DP.Settings
             };
 
             // --- Buttons ---
-            var okButton = new Button { Text = "OK" };
-            okButton.Click += (s, e) =>
+            _okButton = new Button { Text = "OK" };
+            _okButton.Click += (s, e) =>
             {
                 try
                 {
@@ -409,7 +473,7 @@ namespace CCL_Clay3DP.Settings
                 "afterwards if you want the values persisted in the plugin too.";
             exportButton.Click += OnExportClick;
 
-            DefaultButton = okButton;
+            DefaultButton = _okButton;
             AbortButton = cancelButton;
 
             // Three landscape columns. Each column is a vertical stack of
@@ -477,7 +541,8 @@ namespace CCL_Clay3DP.Settings
                 Spacing = new Size(8, 0),
                 Rows =
                 {
-                    new TableRow(importButton, exportButton, null, cancelButton, okButton),
+                    new TableRow(importButton, exportButton,
+                        new TableCell(_blockedNote, true), cancelButton, _okButton),
                 },
             };
 
@@ -584,6 +649,7 @@ namespace CCL_Clay3DP.Settings
             UpdateToolpathFieldsEnabled();
             UpdateBaseFieldsEnabled();
             UpdateShrinkageFieldsEnabled();
+            CheckValues();
         }
 
         private static double Clamp(double value, double min, double max) =>
