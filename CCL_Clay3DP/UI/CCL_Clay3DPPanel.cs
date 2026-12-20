@@ -387,10 +387,8 @@ namespace CCL_Clay3DP.UI
 
         // ---- State / refresh helpers ----------------------------------
 
-        // Such a slice is refused: the bead would not bond to the layer below.
-        // Equal is fine (layer == bead).
-        private bool LayerExceedsBead =>
-            _settings.Helix.LayerHeight > _settings.Clay.BeadDiameter + 1e-6;
+        private bool LayerExceedsBead => PipelineSettings.LayerExceedsBead(
+            _settings.Helix.LayerHeight, _settings.Clay.BeadDiameter);
 
         private int PresetIndex()
         {

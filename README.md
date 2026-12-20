@@ -326,6 +326,9 @@ Rhino via `_PlugInManager → Install…`.
    - **Build Volume (mm)**: width × depth × height of the cell envelope,
      centered on the origin (defaults match CCL-ALTAR-01).
    - `Import…` / `Export…` round-trip the whole config to a JSON file.
+
+   Problems are shown below the field while you type. Red (layer height
+   larger than the bead) blocks **OK**; orange is only a warning.
 3. In **01 Slice**, click **Pick geometry & slice** — pick a Brep/Mesh in Rhino. The plugin moves
    the picked geometry to origin (undoable with `Ctrl+Z`), then
    produces:
