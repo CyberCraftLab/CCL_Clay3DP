@@ -158,6 +158,7 @@ flowchart TD
 
 - `_settingsReviewed` — the 01/02/03 buttons, analysis channel, Run all, Preview clay, preset chips and mode switch are disabled until the user opens Settings at least once per session. Avoids users running with stale defaults. `ApplyReviewedState` also drives the rail nodes: all **Locked** (dimmed) before review; after it 01 **Active**, 02/03 **Idle**. A successful slice / analysis / send marks its node **Done** (and a slice activates 02). Cci controls don't repaint on their own when `Enabled` flips, so `ApplyReviewedState` invalidates them.
 - `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d). When true, Send shows a "robot would crash" popup and refuses to run. RunAll stops before Analyze + Send.
+- **Outdated toolpath** — Send refuses when `_partChangedSinceSlice` is set or `SlicingSettingsKey(_settings)` differs from `_lastSliceSettingsKey`. Speeds and nozzle are not part of the key; they are applied when sending.
 - **Layer height ≤ bead diameter** (Slice 5a) — checked at the top of RunPipeline (and again at the top of OnPreviewClayModelClick). Layer height larger than bead diameter is physically impossible (clay can't span a vertical gap larger than itself); rejected with an explanatory popup before any state changes.
 - **Outer Wall Bracing requires ruled geometry** — checked inside RunPipeline. Layer mode + bracing on free-form geometry is rejected before any state changes.
 
@@ -255,7 +256,9 @@ flowchart TD
     Send[OnSendToRoboDKClick]
     Send --> OOB{_lastSliceOutOfBounds?}
     OOB -->|yes| Block([popup: robot would crash<br/>Send refused])
-    OOB -->|no| RunningCheck{IsRoboDKRunning?<br/>Process.GetProcessesByName}
+    OOB -->|no| Stale{part or slicing settings<br/>changed since the slice?}
+    Stale -->|yes| BlockStale([popup: slice again<br/>Send refused])
+    Stale -->|no| RunningCheck{IsRoboDKRunning?<br/>Process.GetProcessesByName}
     RunningCheck -->|yes| Confirm{ConfirmReplaceRoboDKSession<br/>YesNo popup}
     Confirm -->|No| Cancelled([cancelled])
     Confirm -->|Yes| Perform
@@ -383,6 +386,7 @@ classDiagram
 | `_lastGeometry` | `GeometrySelection` | runners | `OnAnalyzeClick` (heatmap), `OnSettingsClick` (marker re-bake) | scaled selection used by heatmap display |
 | `_lastRawGeometry` | `GeometrySelection` | `RunPipeline` (post-translate, pre-shrinkage) | `OnSettingsClick` auto-rebuild + Slice 2f geometry-change handler + filter | input for full-pipeline regenerate after settings/geometry change |
 | `_lastSliceOutOfBounds` | `bool` | post-slice check (Slice 2d) | `OnSendToRoboDKClick` (block), `RunPipeline` result (stops Run all) | gate to prevent robot crash |
+| `_lastSliceSettingsKey`, `_partChangedSinceSlice` | `string`, `bool` | `FinishSlice`; `OnRhinoObjectReplaced` (reset in `RunPipeline`) | `OnSendToRoboDKClick` (block) | never send a toolpath that no longer matches the part or settings |
 | `_lastTranslationNote` | `string` | RunPipeline | `WithTranslationNote` (consumed once) | stash translation+scale message so completion status can append it |
 | `_hasSentToRoboDK` | `bool` | `PerformSendToRoboDK` (on success) | `OnSettingsClick` (warn-stale trigger) | tracks whether RoboDK is in the workflow this session |
 | `_gatedControls` | `List<Control>` | `BuildUI` | `OnSettingsClick` (unlock on first review), `ApplyReviewedState` (repaint) | controls disabled until `_settingsReviewed` |

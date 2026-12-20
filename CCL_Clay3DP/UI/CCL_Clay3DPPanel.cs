@@ -76,6 +76,12 @@ namespace CCL_Clay3DP.UI
         // top of every RunPipeline so each run is judged fresh.
         private bool _lastSliceOutOfBounds = false;
 
+        // What _lastResult was sliced from: the settings that shape a
+        // toolpath (see SlicingSettingsKey), and whether the part was edited
+        // since. Send refuses a toolpath that no longer matches.
+        private string _lastSliceSettingsKey;
+        private bool _partChangedSinceSlice = false;
+
         // Post-auto-translate, PRE-shrinkage cached selection. Used by
         // the auto-rebuild paths so a settings or geometry change re-runs
         // the full pipeline (shrinkage scale + checks + slice) on the
@@ -504,6 +510,7 @@ namespace CCL_Clay3DP.UI
                 // a reference, and tell the user to click Slice.
                 GeneratedLayers.ClearAll(doc);
                 _lastResult = null;
+                _lastSliceOutOfBounds = false;
                 if (_lastRawGeometry != null)
                     ToolpathBaker.BakePrintPositionMarker(doc, _lastRawGeometry);
                 SetStatus(layerBracing
@@ -618,8 +625,9 @@ namespace CCL_Clay3DP.UI
                 return false;
             }
 
-            // 2) Reset Send-block gate.
+            // 2) Reset Send-block gates.
             _lastSliceOutOfBounds = false;
+            _partChangedSinceSlice = false;
 
             // 3) Clean slate.
             var doc = RhinoDoc.ActiveDoc;
@@ -859,7 +867,22 @@ namespace CCL_Clay3DP.UI
 
             _lastGeometry = selection;
             _lastResult = result;
+            _lastSliceSettingsKey = SlicingSettingsKey(_settings);
         }
+
+        // The settings that shape a toolpath, as text to compare. Speeds,
+        // nozzle and RoboDK paths are left out: they are applied when sending.
+        private static string SlicingSettingsKey(PipelineSettings s) =>
+            Newtonsoft.Json.JsonConvert.SerializeObject(new
+            {
+                s.Clay.BeadDiameter,
+                s.Clay.EnableShrinkageCompensation,
+                s.Clay.ShrinkagePercent,
+                s.Height,
+                s.Helix,
+                s.Base,
+                s.BuildVolume,
+            });
 
         // Translation that lands the input bbox bottom-center at world
         // origin (XY centroid → 0,0; lowest Z → 0). Identity if bbox is
@@ -934,6 +957,23 @@ namespace CCL_Clay3DP.UI
                     "Send blocked — toolpath out of bounds",
                     MessageBoxButtons.OK, MessageBoxType.Warning);
                 SetStatus("Send to RoboDK blocked — toolpath out of bounds");
+                return;
+            }
+
+            // Same for a toolpath that no longer matches the part or the
+            // settings: the re-slice was refused, the part was edited in
+            // Layer + Bracing mode, or the mode / preset was switched.
+            if (_lastResult != null
+                && (_partChangedSinceSlice
+                    || _lastSliceSettingsKey != SlicingSettingsKey(_settings)))
+            {
+                string what = _partChangedSinceSlice ? "part" : "settings";
+                MessageBox.Show(
+                    $"The {what} changed after the last slice, so the toolpath " +
+                    "is out of date.\n\nRun Slice again, then send it.",
+                    "Send blocked — toolpath out of date",
+                    MessageBoxButtons.OK, MessageBoxType.Warning);
+                SetStatus($"Send to RoboDK blocked — {what} changed, slice again");
                 return;
             }
 
@@ -1342,6 +1382,8 @@ namespace CCL_Clay3DP.UI
             if (_lastRawGeometry == null) return;
             if (_lastRawGeometry.SourceObjectId == Guid.Empty) return;
             if (e.ObjectId != _lastRawGeometry.SourceObjectId) return;
+
+            _partChangedSinceSlice = true;
 
             // Restart the debounce. Any in-flight pending rebuild gets
             // pushed back another 500 ms — this is what coalesces a
