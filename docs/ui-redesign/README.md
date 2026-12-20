@@ -1,5 +1,11 @@
 # Handoff: CCL_Clay3DP — Plugin Window Redesign (CyberCraft Institute theme)
 
+> **Design brief from before the redesign, kept for reference.** The panel
+> was built from it in v1.3.0-alpha; the Settings dialog still has the old
+> look. Behaviour has changed since (for example, Settings no longer has to
+> be reviewed every session). For today's plugin see the
+> [README](../../README.md) and [ARCHITECTURE](../../ARCHITECTURE.md).
+
 ## Overview
 
 This package redesigns the **CCL_Clay3DP** Rhino 8 plugin's UI — the dockable

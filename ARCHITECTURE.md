@@ -1,6 +1,6 @@
 # CCL_Clay3DP — Architecture overview
 
-Last refreshed 2026-12-16 for `v1.3.0-alpha` (prepared on `release/v1.3.0-alpha` from `main` at `65334e4`). Covers the CCI panel redesign, mm frame spacing (#22), bracing changes (#11) and the post-processor retract lookahead on top of the v1.2.x settings-ui work (slices 1, 2a, 2b, 2d, 2e, 2f, 3, 5a, 5b, 5c).
+Last refreshed 2026-12-20 for `main` after `v1.3.0-alpha`: ready-to-use panel, saved preset and mode changes, Run all summary, live Settings checks, outdated-toolpath block, and RoboDK's answer in the panel. The CHANGELOG lists these under *Unreleased*.
 
 This document is meant to be printed and pinned next to the workstation. Each diagram is a Mermaid block — render in VS Code (Mermaid extension), GitHub, or paste into <https://mermaid.live> to view/export PNG.
 
@@ -154,13 +154,14 @@ flowchart TD
     OnRunAllClick -->|only if the picked part was sliced| OnAnalyzeClick
     OnRunAllClick -->|then| PrintSummaryDialog
     PrintSummaryDialog -->|user clicks Send| OnSendToRoboDKClick
+    OnSendToRoboDKClick -.->|RoboDK has answered| OnSendFinished
 
     OnPreviewClayModelClick --> PreviewBuild[Build mesh tube around toolpath<br/>at bead diameter]
 ```
 
 **Key gates that block buttons / pipeline runs:**
 
-- `_unlocked` — true from the start when the saved settings are usable. With no saved settings, unreadable ones, or a layer height above the bead, the 01/02/03 buttons, analysis channel, Run all, Preview clay, preset chips and mode switch stay disabled until Settings is saved. `ApplyLockState` also drives the rail nodes: all **Locked** (dimmed) while locked; otherwise 01 **Active**, 02/03 **Idle**. A successful slice / analysis / send marks its node **Done** (and a slice activates 02). Cci controls don't repaint on their own when `Enabled` flips, so `ApplyLockState` invalidates them.
+- `_unlocked` — true from the start when the saved settings are usable. With no saved settings, unreadable ones, or a layer height above the bead, the 01/02/03 buttons, analysis channel, Run all, Preview clay, preset chips and mode switch stay disabled until Settings is saved. `ApplyLockState` also drives the rail nodes: all **Locked** (dimmed) while locked; otherwise 01 **Active**, 02/03 **Idle**. A successful slice or analysis marks its node **Done** (and a slice activates 02). 03 is **Active** while RoboDK works and **Done** only when the program is ready (`OnSendFinished`). Cci controls don't repaint on their own when `Enabled` flips, so `ApplyLockState` invalidates them.
 - `_slicing` — while a slice runs or waits for an answer in the command line, Settings, the chips, the mode switch and a second slice are refused (`RefuseWhileSlicing`). A geometry-change rebuild waits until it is done.
 - `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d; more than 0.01 mm outside counts). When true, Send shows a "robot would crash" popup and refuses to run. RunAll stops before Analyze, the summary and Send.
 - **Outdated toolpath** — Send refuses when `_partChangedSinceSlice` is set or `SlicingSettingsKey(_settings)` differs from `_lastSliceSettingsKey`. Speeds and nozzle are not part of the key; they are applied when sending.
@@ -295,7 +296,7 @@ RoboDK turns the curve-follow project into G-code with `PostProcessor/KUKA_CNC_2
 - **Retract lookahead (v1.3.0):** on a retract, `S1` moves `RETRACT_LOOKAHEAD_POINTS` (10) MoveL points earlier and the last active `S` is re-issued before the first print point after the plunge. Retracts are detected by a MoveL feed-rate jump > `RETRACT_SPEED_RATIO` (1.3×), because RoboDK's CNC import turns `G0` into fast MoveL; MoveJ is a fallback trigger.
 - **Rapids:** MoveJ is emitted as `G01` at `RAPID_FEED_MM_MIN` (F3000) rather than `G00`; tool change `T<N> M6` comes from the reference-frame name (T10/T11/T12).
 
-**Cold-start launch behaviour:** `Robolink()` auto-launches RoboDK if it isn't running. As of v1.2.0-alpha testing, first-send works reliably; an earlier-flagged race condition (Python continuing past `setParam`/`CloseStation` before RoboDK was ready) was not reproducible at release time and is not actively tracked. If first-send "succeeds" silently with no RoboDK window appearing, capture `%TEMP%/ccl_clay3dp_TIMESTAMP.log` (path is logged on each send) — the script's stdout/stderr there will show exactly which API call hung.
+**Cold start:** `Robolink()` starts RoboDK if it isn't running. If the panel stays on "RoboDK is building the program…", the script is still running or waiting, usually for a RoboDK dialog. `%TEMP%/ccl_clay3dp_TIMESTAMP.log` (path printed on each send) shows the last step it reached.
 
 ---
 
@@ -303,7 +304,7 @@ RoboDK turns the curve-follow project into G-code with `PostProcessor/KUKA_CNC_2
 
 ```mermaid
 flowchart LR
-    Disk[(settings.json<br/>%APPDATA%/CCL_Clay3DP)]
+    Disk[(settings.json<br/>%APPDATA%/McNeel/Rhinoceros/8.0/Plug-ins/CCL_Clay3DP)]
     Manager[SettingsManager.Load / Save]
     Live[_settings in panel<br/>PipelineSettings instance]
     Dialog[SettingsDialog<br/>landscape 3-col layout]
@@ -400,6 +401,7 @@ classDiagram
 | `_lastSliceSettingsKey`, `_partChangedSinceSlice` | `string`, `bool` | `FinishSlice`; `OnRhinoObjectReplaced` (reset in `RunPipeline`) | `OnSendToRoboDKClick` (block) | never send a toolpath that no longer matches the part or settings |
 | `_lastTranslationNote` | `string` | RunPipeline | `WithTranslationNote` (consumed once) | stash translation+scale message so completion status can append it |
 | `_hasSentToRoboDK` | `bool` | `PerformSendToRoboDK` (on success) | `RegenerateAfterSettingsChange` (warns once, then resets) | RoboDK holds a program the user has not been told is out of date |
+| `_sendCount` | `int` | `PerformSendToRoboDK` | `OnSendFinished` | an answer to an earlier send is ignored |
 | `_gatedControls` | `List<Control>` | `BuildUI` | `OnSettingsClick` (unlock), `ApplyLockState` (repaint) | controls disabled while `_unlocked` is false |
 | `_console` | `CciConsole` | `BuildUI` | `SetStatus`, `SetDetail` | status log (keeps last 200 lines; replaced the status/detail labels) |
 | `_node1` / `_node2` / `_node3` | `CciRailNode` | `BuildRail` | `ApplyLockState`, end of slice / analyze / send | 01/02/03 step state (Locked / Idle / Active / Done) |
@@ -423,6 +425,9 @@ classDiagram
 | Generated Rhino layers, baked objects, clay preview | `Baking/` |
 | Heatmap colors | `Analysis/HeatmapDisplay.cs` — scoring and colours |
 | RoboDK send / launch issues | `RoboDK/RoboDKSubprocess.cs` (Python script generator) + `UI/CCL_Clay3DPPanel.cs` → `PerformSendToRoboDK` |
+| "Ready" / "incomplete" / "failed" after a send | `RoboDK/SendResult.cs`, the `RESULT` lines in the script, `OnSendFinished` in the panel |
+| Run all summary, print time | `Analysis/PrintSummary.cs` + `UI/PrintSummaryDialog.cs` |
+| Notes and blocked OK in Settings | `Settings/SettingsDialog.cs` → `CheckValues` |
 | Status messages / console | `UI/CCL_Clay3DPPanel.cs` → `SetStatus`, `SetDetail`, `WithTranslationNote`; drawing in `UI/Controls/CciConsole.cs` |
 | Panel layout, rail states, preset chips / mode switch | `UI/CCL_Clay3DPPanel.cs` → `BuildUI`, `BuildHeader`, `BuildRail`, `ApplyLockState`, `RefreshFromSettings` |
 | Look of a control (colour, font, spacing) | `UI/CciTheme.cs` first, then the control in `UI/Controls/`; check it in `CciGallery` |
@@ -435,6 +440,18 @@ classDiagram
 
 ## 8. Recent history (context for understanding decisions)
 
+### Unreleased (after v1.3.0-alpha)
+
+| Change | What landed | Why it matters here |
+|---|---|---|
+| Code clean-up | `Baking/`, `BuildVolumeDialog`, `LayerToolpath`, `FlatFrames`; duplicates merged; unused analyzer removed | Toolpaths and RoboDK output are unchanged |
+| Ready-to-use panel | Settings only has to be opened when the saved ones are missing or unusable; chips and mode switch save and re-slice | `_unlocked` starts from the settings' state, not from a click |
+| Safe Send | `_lastSliceSettingsKey`, `_partChangedSinceSlice`, `_slicing` | Send can't use the toolpath of another part or other settings |
+| Run all summary | `PrintSummary` + `PrintSummaryDialog` | Nothing is sent without a second click |
+| RoboDK's answer | `SendResult`, polled from the script's log | RoboDK can create a valid program that stops partway; only the status tells |
+| CI | `build.yml` on push / PR: build, `dotnet test Tests`, post-processor syntax | Catches mistakes before a version is installed. Only what runs without Rhino; slicing is not covered |
+| Rhino checks | `RhinoTests` runs the real panel in hidden Rhino 8 processes, one per group, and compares toolpaths with `toolpaths.txt` | What GitHub can't test. The panel's questions and the hand-over to RoboDK are `protected virtual`, so `TestPanel` can answer them and never sends |
+
 ### v1.3.0-alpha
 
 | Change | What landed | Why it matters here |
@@ -445,8 +462,6 @@ classDiagram
 | #22 spiral sampling | Arc-length walk, shared-centroid seams, constrained surface projection | Ray-cast sampling was tried first and dropped: it cut across non-convex contours |
 | #11 bracing | `BracingContactPoints`, `SinusoidalBracing`, W/2 "french kiss" offset | Bracing density independent of toolpath density; bead width has one source (`ClayBeadGeometry.ComputeWidth`) |
 | Post processor | Retract lookahead; HSC 0.2 mm / 5° | Retract detection is by feed-rate jump because RoboDK's CNC import has no MoveJ for retracts |
-| CI | `build.yml` on push / PR: build, `dotnet test Tests`, post-processor syntax | Catches mistakes before a version is installed. Only what runs without Rhino; slicing is not covered |
-| Rhino checks | `RhinoTests` runs the real panel in hidden Rhino 8 processes, one per group, and compares toolpaths with `toolpaths.txt` | What GitHub can't test. The panel's questions and the hand-over to RoboDK are `protected virtual`, so `TestPanel` can answer them and never sends |
 | CI | gitleaks workflow on push / PR | Third layer of secret protection alongside GitHub scanning and the local pre-commit hook |
 
 ### v1.2.0-alpha (2026-05-03)
@@ -471,4 +486,3 @@ classDiagram
 - **Slice 2c** — calibration database (schema covers shrinkage + water-% experiments + nozzle observations; format still open).
 - **Slice 4** — Tool/Nozzle section expansion. Aligns with #12 (drop-down for various nozzles).
 - **Chamotte %** field on Material section — supplier-label data, affects max wall height + nozzle wear.
-- **RoboDK launch reliability** — closed at v1.2.0 release time (self-resolved during testing); track recurrence via the temp log path.

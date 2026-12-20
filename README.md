@@ -2,7 +2,11 @@
 
 **Version: Alpha 1.3.0 — NOT a release candidate. Use at your own risk.**
 
-See [CHANGELOG.md](CHANGELOG.md) for what's new in this release.
+See [CHANGELOG.md](CHANGELOG.md) for what's new. This page describes the
+current source, which has changes that are not in the 1.3.0-alpha download
+yet; they are listed there under *Unreleased*. Step-by-step instructions
+with pictures are in the
+[wiki](https://github.com/CyberCraftLab/CCL_Clay3DP/wiki).
 
 > 🚧 This plugin is in **alpha**. It is actively used in the CCL lab but is
 > not feature-frozen, has not been independently audited, and is known to
@@ -48,7 +52,7 @@ configuration in RoboDK.
 
 ## What it does
 
-1. **Toolpath generator** — two modes, chosen in Settings:
+1. **Toolpath generator** — two modes, chosen in the panel or in Settings:
    - **Spiral Slice** — continuous spiral between horizontal contours
      (vase mode, no Z-seam).
    - **Layer Slice** — discrete planar layer contours. With the optional
@@ -91,18 +95,20 @@ configuration in RoboDK.
    station, adds the toolpath (skirt + part as one continuous curve)
    as a Curve Follow object under the build plate, links it to the
    `3DP_Template` machining project, and regenerates the robot
-   program using the CCL KUKA post processor.
+   program. The panel then says whether the program is ready, incomplete or
+   missing. The station's robot is set to the CCL KUKA post processor.
 
 **Workflow gating.** The panel is ready to use with the saved settings.
 The workflow controls (the 01 / 02 / 03 steps, preset chips, mode switch,
 Run all, Preview clay) are only disabled until Settings is saved when there
 are no saved settings yet, they can't be read, or the layer height is
 larger than the bead.
-Switching between Spiral and Layer modes automatically clears the other
-mode's generated layers on the next Slice, so the Rhino Layers panel
-always reflects only the current mode. RoboDK never launches
-automatically — Send to RoboDK (or Run All) is the only thing that
-opens / re-sends to it.
+Changing the mode, the preset or Settings after a slice clears the old
+toolpath and slices the same part again (Layer + Bracing waits for a new
+click on Slice, because it asks questions). Send refuses a toolpath that no
+longer matches the part or the settings. RoboDK never launches
+automatically: only **Send to RoboDK**, in the panel or in the Run all
+summary, opens it or sends to it.
 
 **Settings file Import / Export.** The Settings dialog has `Import…`
 and `Export…` buttons for round-tripping the entire configuration
@@ -185,6 +191,7 @@ settings) removes the others on the next Slice.
 | Layer | Content | Visible by default |
 |---|---|---|
 | `3DP::Spiral Toolpath` | The spiral curve (Spiral mode) | yes |
+| `3DP::Spiral Points` | One point per robot frame (Spiral mode) | no |
 | `3DP::Outer Toolpath` | Outer wall curve per layer (Layer mode) | yes |
 | `3DP::Bracing Toolpath` | Zigzag or sinusoidal rib per layer (Layer + Bracing) | yes |
 | `3DP::Bracing Vectors` | Inward-direction arrows (Layer + Bracing) | no (flip preview) |
@@ -239,15 +246,15 @@ C:\RoboDK\Posts\KUKA_CNC_2_1_ISG_CCL_3DP_WIP_MS_S_INT_HSC_WAIT_S_DELAY.py
 
 If RoboDK is installed somewhere else, drop the file into the
 equivalent `Posts\` folder inside your RoboDK installation
-directory. The filename must match exactly — the plugin references
-it by name at runtime.
+directory. The filename must match exactly, because the robot in the
+station refers to it by name.
 
 After copying, in RoboDK you can verify the post is recognised via:
 **Program → Add/Edit Post Processor → Select Post → pick
 `KUKA_CNC_2_1_ISG_CCL_3DP_WIP_MS_S_INT_HSC_WAIT_S_DELAY`**. The
-plugin's `RoboDKSubprocess.cs` assigns it automatically on the robot
-each time *Send to RoboDK* runs, so no manual selection is needed
-during normal operation.
+robot in `3DP_v0.4.rdk` is already set to this post, and every Send loads
+that station fresh, so no manual selection is needed. The plugin itself
+does not set the post: in your own station, assign it to the robot once.
 
 The bundled post is a modification of RoboDK Inc.'s original KUKA
 CNC 2.1 ISG Kernel post (Apache-2.0). CCL modifications are listed
@@ -340,7 +347,8 @@ new ones; check the differences in `toolpaths.txt` before you commit them.
    steps turn yellow (current) and green (done) as you work through
    them; on a fresh install they stay dimmed until Settings has been
    saved once. The preset chips and mode switch are shortcuts for the
-   same values in Settings: a change is saved and re-slices the part. `CciGallery` opens a preview of every panel control.
+   same values in Settings: a change is saved and re-slices the part.
+   `CciGallery` opens a preview of every panel control.
 2. Click **Settings** to configure:
    - **Clay material**: preset (Porcelain / Stoneware / Earthenware) or
      custom bead diameter, max overhang, density; water %; shrinkage
@@ -359,9 +367,9 @@ new ones; check the differences in `toolpaths.txt` before you commit them.
 
    Problems are shown below the field while you type. Red (layer height
    larger than the bead) blocks **OK**; orange is only a warning.
-3. In **01 Slice**, click **Pick geometry & slice** — pick a Brep/Mesh in Rhino. The plugin moves
-   the picked geometry to origin (undoable with `Ctrl+Z`), then
-   produces:
+3. In **01 Slice**, click **Pick geometry & slice** and pick a Brep/Mesh
+   in Rhino. The plugin moves the picked geometry to origin (undoable with
+   `Ctrl+Z`), then produces:
    - The toolpath layer (spiral or per-layer outer / bracing).
    - The skirt on `3DP::Skirt` (always, 15 mm outward of lowest
      contour).
@@ -369,13 +377,16 @@ new ones; check the differences in `toolpaths.txt` before you commit them.
    - The Print Position RGB cross on `3DP::Print Position`.
 4. In **02 Analyze**, pick the heatmap channel (Clay, Robot, Both) and
    click **Analyze printability**.
-   The geometry mesh is recolored on `3DP::Heatmap`.
-5. In **03 Send to RoboDK**, click **Send to RoboDK** — opens RoboDK, loads the station
-   template, adds the curve (skirt + part as one continuous path)
-   under `BasePlate02`, binds it to `3DP_Template`, regenerates the
-   program. All speeds, spindle, and reference frame come from the
-   plugin settings. RoboDK only opens / re-sends when this button (or
-   **Run all**) is clicked — never automatically. **Run all** picks a
+   The geometry mesh is recolored on `3DP::Heatmap`, and the console says
+   how much of the surface is steeper than the clay's max overhang.
+5. In **03 Send to RoboDK**, click **Send to RoboDK**. It opens RoboDK,
+   loads the station template, adds the curve (skirt + part as one
+   continuous path) under `BasePlate02`, binds it to `3DP_Template` and
+   regenerates the program. All speeds, spindle, and reference frame come
+   from the plugin settings. The step turns green when the program is
+   ready. If RoboDK could only create an incomplete program, or none, a
+   message says so: don't print it. "Ready" covers the robot's reach, not
+   collisions, so always simulate the program. **Run all** picks a
    part, slices and analyzes it, then shows a summary (size, layers,
    estimated print time, warnings); it only sends when you click
    **Send to RoboDK** there.
@@ -413,13 +424,17 @@ programmatically via the `Machining` and `ProgEvents` param dicts.
 
 ## Troubleshooting
 
-- **Rhino crashes when opening Settings** → make sure the `FileFilter`
-  API call uses separate `name` and `ext` arguments (not the WinForms
-  pipe-delimited string).
+- **"The program in RoboDK is incomplete"** or **"RoboDK could not create a
+  program"** → the robot can't reach all of the toolpath, or its start.
+  Use a smaller part and check `T10` / `T11` / `T12` in the station.
+- **"The transfer to RoboDK failed"** → the message gives the reason. The
+  full log is `%TEMP%\ccl_clay3dp_<time>.log`; Rhino's command line shows
+  its path on every Send.
 - **Plugin won't load after rebuild** → Rhino locks the DLL; close Rhino
   before `dotnet build`.
-- **`3DP_Template` machining project not found** → create it once in the
-  station as described above and save the `.rdk` file.
+- **`3DP_Template` machining project not found** → set **Station template**
+  in Settings to the bundled `3DP_v0.4.rdk`, or create the project once in
+  your own station as described above.
 - **T10/T11/T12 not applied** → the template's pose frame is set via
   `setPoseFrame` at run time; ensure the frame names in the station match
   exactly.
@@ -468,7 +483,7 @@ most likely to need rewiring are:
 
 | File | What's lab-specific |
 |---|---|
-| `RoboDK/RoboDKSubprocess.cs` | Robot / tool / frame names, post processor path, the `3DP_Template` machining project assumption |
+| `RoboDK/RoboDKSubprocess.cs` | Robot / tool / frame names, the `3DP_Template` machining project assumption |
 | `Models/RobotSettings.cs` | Default paths to RoboDK, default station template, nozzle tool list |
 | `Settings/SettingsDialog.cs` | Nozzle dropdown options (`T10`/`T11`/`T12`) |
 | Your copy of the KUKA post processor | G-code style, tool-change command syntax, spindle command mapping |
@@ -485,14 +500,14 @@ files, and the attribution headers intact in any derivative work.
 ## Development note
 
 This plugin was developed iteratively with the help of Anthropic's
-**Claude** (Opus 4.7) acting as a pair-programming assistant, under
+**Claude** acting as a pair-programming assistant, under
 the direction of Prof. Christophe Barlieb at the CyberCraft Lab. The
 domain expertise (hardware setup, KUKA CNC post processor tuning,
 Stoneflower extruder calibration, and the overall print workflow) is
 the lab's; the AI assisted with C# scaffolding, refactoring, Eto.Forms
 panel plumbing, and boilerplate generation. Commits where Claude
-contributed significantly are tagged with `Co-Authored-By:
-Claude Opus 4.7` trailers in the git log.
+contributed significantly are tagged with `Co-Authored-By: Claude`
+trailers in the git log.
 
 As with any AI-assisted code, we recommend reviewing critical paths
 (especially the RoboDK and post-processor interaction in
