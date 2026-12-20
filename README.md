@@ -321,7 +321,7 @@ cd RhinoTests
 dotnet run
 ```
 
-They slice six parts in 25 ways in hidden Rhinos and compare the
+They slice six parts in 26 ways in hidden Rhinos and compare the
 toolpaths with `toolpaths.txt`, and they go through Send, Run all, the
 mode and preset switches and the Settings window. They use temporary
 settings and never contact RoboDK, so Rhino and RoboDK can stay open.

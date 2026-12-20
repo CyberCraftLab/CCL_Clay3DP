@@ -54,6 +54,9 @@ while the plugin is pre-release.
 - **Send to RoboDK refuses an outdated toolpath.** If the part, the
   slicing settings, the Spiral / Layer mode or the clay bead changed since
   the last slice, it asks for a new slice first.
+- **A rounding error no longer blocks Send.** Parts could be refused for
+  being "0.0 mm below the build plate". Anything more than 0.01 mm outside
+  the build volume is still blocked.
 - **Settings can't change while a slice is running** or waiting for an
   answer, and a second slice can't start.
 - **Unreadable settings are no longer overwritten.** If `settings.json` is
