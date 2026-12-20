@@ -112,6 +112,8 @@ namespace CCL_Clay3DP.UI
         {
             _settings = SettingsManager.Load();
             BuildUI();
+            if (SettingsManager.LoadProblem != null)
+                SetStatus("Saved settings could not be read — using defaults. Open Settings for details.");
 
             // Debounced auto-rebuild on source-geometry transform.
             // Subscribe to the global Rhino event; the handler filters
@@ -433,6 +435,13 @@ namespace CCL_Clay3DP.UI
 
         private void OnSettingsClick(object sender, EventArgs e)
         {
+            if (SettingsManager.LoadProblem != null)
+            {
+                MessageBox.Show(SettingsManager.LoadProblem,
+                    "Saved settings could not be read",
+                    MessageBoxButtons.OK, MessageBoxType.Warning);
+            }
+
             var dialog = new SettingsDialog(_settings);
             // ShowModal() with no parent centers on the screen rather than
             // on the docked panel.
@@ -512,21 +521,25 @@ namespace CCL_Clay3DP.UI
                 WarnRoboDKStaleAfterSettingsChange();
         }
 
-        private void OnSliceClick(object sender, EventArgs e)
+        private void OnSliceClick(object sender, EventArgs e) => PickAndSlice();
+
+        /// <summary>Let the user pick a part and slice it. True when that
+        /// part now has a toolpath that may be sent.</summary>
+        private bool PickAndSlice()
         {
             SetStatus("Selecting geometry...");
             var selection = GeometrySelector.Select();
             if (selection == null)
             {
                 SetStatus("Cancelled");
-                return;
+                return false;
             }
 
             // Everything else — gates, transforms, checks, slice, bake —
             // lives in RunPipeline so the auto-rebuild paths (settings
             // change, source-geometry transform) can re-run the same
             // logic against the cached _lastRawGeometry.
-            RunPipeline(selection);
+            return RunPipeline(selection);
         }
 
         /// <summary>
@@ -551,8 +564,13 @@ namespace CCL_Clay3DP.UI
         ///   8. Pre-slice build-volume check + popup.
         ///   9. Run the slice (Spiral or Layer mode).
         ///  10. Post-slice build-volume check + popup + Send-block flag.
+        ///
+        /// Returns true when the selection now has a toolpath that may be
+        /// sent; false when a check refused it, the user cancelled, the
+        /// slice failed or the toolpath leaves the build volume. After a
+        /// refusal by step 0 or 1 the previous result is still in place.
         /// </summary>
-        private void RunPipeline(GeometrySelection selection)
+        private bool RunPipeline(GeometrySelection selection)
         {
             // 0) Physical-feasibility gate. A layer height larger than
             // the bead diameter means the extruder is asked
@@ -575,7 +593,7 @@ namespace CCL_Clay3DP.UI
                     "Layer height exceeds bead diameter",
                     MessageBoxButtons.OK, MessageBoxType.Warning);
                 SetStatus("Layer height > bead diameter — slice cancelled");
-                return;
+                return false;
             }
 
             // 1) Outer Wall Bracing gate — bracing's per-layer
@@ -597,7 +615,7 @@ namespace CCL_Clay3DP.UI
                     "Outer Wall Bracing not permitted",
                     MessageBoxButtons.OK, MessageBoxType.Warning);
                 SetStatus("Bracing not permitted on free-form geometry — slice cancelled.");
-                return;
+                return false;
             }
 
             // 2) Reset Send-block gate.
@@ -605,11 +623,8 @@ namespace CCL_Clay3DP.UI
 
             // 3) Clean slate.
             var doc = RhinoDoc.ActiveDoc;
-            if (doc != null)
-            {
-                GeneratedLayers.ClearAll(doc);
-                _lastResult = null;
-            }
+            _lastResult = null;
+            if (doc != null) GeneratedLayers.ClearAll(doc);
 
             // 4) Auto-translate to origin (idempotent for already-at-
             // origin geometry). Mirrors PrusaSlicer / Cura behavior;
@@ -683,7 +698,7 @@ namespace CCL_Clay3DP.UI
                 if (!BuildVolumeDialog.ConfirmSlice(preOverflow))
                 {
                     SetStatus("Slice cancelled — geometry exceeds build volume");
-                    return;
+                    return false;
                 }
             }
 
@@ -710,12 +725,14 @@ namespace CCL_Clay3DP.UI
             }
 
             // Rail: a successful slice marks step 01 done and activates 02.
-            if (_lastResult != null && _lastResult.Frames.Count > 0)
+            bool sliced = _lastResult != null && _lastResult.Frames.Count > 0;
+            if (sliced)
             {
                 _node1.State = CciRailNode.NodeState.Done;
                 if (_settingsReviewed && _node2.State != CciRailNode.NodeState.Done)
                     _node2.State = CciRailNode.NodeState.Active;
             }
+            return sliced && !_lastSliceOutOfBounds;
         }
 
         private void RunSliceAndBake(GeometrySelection selection)
@@ -1287,16 +1304,14 @@ namespace CCL_Clay3DP.UI
 
         private void OnRunAllClick(object sender, EventArgs e)
         {
-            OnSliceClick(sender, e);
-            // Analyze + Send work for any slice mode now — _lastResult.Frames
-            // is populated for Spiral and both Layer variants.
-            if (_lastResult == null || _lastResult.Frames.Count == 0) return;
-
-            // Short-circuit when the slice is out of bounds: Send would
-            // be blocked anyway, and Analyze on a path the user can't
-            // print just wastes their time. The post-slice popup has
-            // already informed them; the panel status reflects it.
-            if (_lastSliceOutOfBounds) return;
+            // Only go on with the part picked just now. After a cancelled
+            // pick or a refused slice, _lastResult may still hold the
+            // previous part, which must not be sent.
+            if (!PickAndSlice())
+            {
+                SetStatus("Run all stopped — nothing was sent to RoboDK");
+                return;
+            }
 
             OnAnalyzeClick(sender, e);
             OnSendToRoboDKClick(sender, e);

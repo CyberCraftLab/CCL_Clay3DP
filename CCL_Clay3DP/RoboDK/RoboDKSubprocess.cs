@@ -110,29 +110,34 @@ namespace CCL_Clay3DP.RoboDK
             }
         }
 
+        // A JSON string is also a valid Python string literal.
+        private static string PythonLiteral(string value) =>
+            Newtonsoft.Json.JsonConvert.ToString(value ?? "");
+
         private static string GenerateScript(string framesJsonPath,
             string apiPath, RobotSettings settings)
         {
-            // Escape backslashes for Python string literals
-            string jsonPathEsc = framesJsonPath.Replace("\\", "\\\\");
-            string apiPathEsc = apiPath.Replace("\\", "\\\\");
-            string stationEsc = (settings.RoboDKStationTemplatePath ?? "")
-                .Replace("\\", "\\\\");
-            string projectName = settings.RoboDKProjectName ?? "3DP";
-            string robodkExeEsc = (settings.RoboDKExecutablePath ?? "")
-                .Replace("\\", "\\\\");
+            // Every value from outside goes in as a complete Python string
+            // literal, so quotes, backslashes or braces in a path or project
+            // name can't break the script.
+            string jsonPathLit = PythonLiteral(framesJsonPath);
+            string apiPathLit = PythonLiteral(apiPath);
+            string stationLit = PythonLiteral(settings.RoboDKStationTemplatePath);
+            string projectLit = PythonLiteral(settings.RoboDKProjectName ?? "3DP");
+            string robodkExeLit = PythonLiteral(settings.RoboDKExecutablePath);
 
             return $@"
 import sys
 import json
 
-sys.path.insert(0, r'{apiPathEsc}')
+sys.path.insert(0, {apiPathLit})
 from robodk import robolink, robomath
 
 # Load curve data (6xN format: x,y,z,nx,ny,nz)
-with open(r'{jsonPathEsc}', 'r') as f:
+with open({jsonPathLit}, 'r') as f:
     data = json.load(f)
 
+project_name = {projectLit}
 points_6xn = data['points']
 feed_rate = data.get('feed_rate', 100.0)       # mm/s, operation speed
 travel_speed = data.get('travel_speed', 100.0) # mm/s, approach/retract
@@ -152,7 +157,7 @@ print(f'  Nozzle tool: {{nozzle_tool}}')
 print(f'  Layer height: {{layer_height}} mm')
 
 # Connect to running RoboDK or start one if needed
-robodk_path = r'{robodkExeEsc}' or None
+robodk_path = {robodkExeLit} or None
 rdk = robolink.Robolink(robodk_path=robodk_path)
 rdk.Render(False)  # disable rendering during import for speed
 print('Connected to RoboDK')
@@ -163,7 +168,7 @@ print('Connected to RoboDK')
 # 'Save changes?' modal that blocks this API call indefinitely. Mark
 # the station as saved first so the close is silent — the Rhino-side
 # UI has already confirmed with the user that discarding is OK.
-station_path = r'{stationEsc}'
+station_path = {stationLit}
 if station_path:
     try:
         rdk.setParam('Unsaved', '0')
@@ -215,7 +220,7 @@ else:
     print(f'Using reference frame: {{ref_frame.Name()}}')
 
 # --- Step 1: Add the combined skirt+spiral as a curve object ---
-curve_name = '{projectName}_SpiralCurve'
+curve_name = f'{{project_name}}_SpiralCurve'
 
 # Remove old curve if it exists
 old_curve = rdk.Item(curve_name, robolink.ITEM_TYPE_OBJECT)
@@ -249,7 +254,7 @@ if not template.Valid():
     _all_machining = rdk.ItemList(robolink.ITEM_TYPE_MACHINING, False) or []
     for _m in _all_machining:
         _nm = _m.Name()
-        if _nm == '{projectName}' or _nm.startswith('{projectName}_'):
+        if _nm == project_name or _nm.startswith(f'{{project_name}}_'):
             template = _m
             print(f'Note: 3DP_Template not found; reusing renamed template {{_nm}}')
             break
@@ -264,10 +269,10 @@ print(f'Found template: {{template.Name()}}')
 
 # Rename the template to encode the run's feed/spindle/nozzle settings,
 # e.g. '3DP_T11_F50_S500'. The rename is in-memory only — the next run
-# reloads {projectName}_v*.rdk fresh via CloseStation/AddFile, so the
+# reloads the station fresh via CloseStation/AddFile, so the
 # on-disk name '3DP_Template' is preserved (provided the user does not
 # hit Save in RoboDK).
-new_template_name = f'{projectName}_{{nozzle_tool}}_F{{feed_rate:.0f}}_S{{spindle_speed:.0f}}_LH{{layer_height:g}}'
+new_template_name = f'{{project_name}}_{{nozzle_tool}}_F{{feed_rate:.0f}}_S{{spindle_speed:.0f}}_LH{{layer_height:g}}'
 
 # Guard: if an item with the target name already exists (from a stale
 # prior run where the station wasn't reloaded, or from the user having

@@ -148,7 +148,7 @@ flowchart TD
     OnAnalyzeClick --> HeatmapDisplay
     OnSendToRoboDKClick --> SendPipeline[Send pipeline<br/>see section 4]
     OnRunAllClick -->|chains| OnSliceClick
-    OnRunAllClick -->|then| OnAnalyzeClick
+    OnRunAllClick -->|only if the picked part was sliced| OnAnalyzeClick
     OnRunAllClick -->|then| OnSendToRoboDKClick
 
     OnPreviewClayModelClick --> PreviewBuild[Build mesh tube around toolpath<br/>at bead diameter]
@@ -157,7 +157,7 @@ flowchart TD
 **Key gates that block buttons / pipeline runs:**
 
 - `_settingsReviewed` — the 01/02/03 buttons, analysis channel, Run all, Preview clay, preset chips and mode switch are disabled until the user opens Settings at least once per session. Avoids users running with stale defaults. `ApplyReviewedState` also drives the rail nodes: all **Locked** (dimmed) before review; after it 01 **Active**, 02/03 **Idle**. A successful slice / analysis / send marks its node **Done** (and a slice activates 02). Cci controls don't repaint on their own when `Enabled` flips, so `ApplyReviewedState` invalidates them.
-- `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d). When true, Send shows a "robot would crash" popup and refuses to run. RunAll short-circuits past Analyze + Send.
+- `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d). When true, Send shows a "robot would crash" popup and refuses to run. RunAll stops before Analyze + Send.
 - **Layer height ≤ bead diameter** (Slice 5a) — checked at the top of RunPipeline (and again at the top of OnPreviewClayModelClick). Layer height larger than bead diameter is physically impossible (clay can't span a vertical gap larger than itself); rejected with an explanatory popup before any state changes.
 - **Outer Wall Bracing requires ruled geometry** — checked inside RunPipeline. Layer mode + bracing on free-form geometry is rejected before any state changes.
 
@@ -300,7 +300,7 @@ flowchart LR
 
     Disk -->|Load on panel ctor| Manager
     Manager --> Live
-    Live -->|new Dialog _settings| Dialog
+    Live -->|a copy, so Cancel discards edits| Dialog
     Dialog -->|OK| ApplyDialogToSettings[ApplyDialogToSettings<br/>writes every field back]
     ApplyDialogToSettings --> Manager
     Manager --> Disk
@@ -309,6 +309,8 @@ flowchart LR
     UserFile -->|SettingsManager.LoadFrom| Dialog
     Dialog -->|Export button| UserFile2[(User-chosen JSON file)]
 ```
+
+If `settings.json` can't be read, `Load` returns defaults and sets `LoadProblem`; the panel tells the user, and the next `Save` first moves the old file to `settings.unreadable-<date>.json`.
 
 ### PipelineSettings composition
 
@@ -380,7 +382,7 @@ classDiagram
 | `_lastResult` | `SpiralResult` | runners (`RunSliceAndBake`, `RunLayerSlice`) | `OnAnalyzeClick`, `OnSendToRoboDKClick`, post-slice check | toolpath cache for Analyze + Send |
 | `_lastGeometry` | `GeometrySelection` | runners | `OnAnalyzeClick` (heatmap), `OnSettingsClick` (marker re-bake) | scaled selection used by heatmap display |
 | `_lastRawGeometry` | `GeometrySelection` | `RunPipeline` (post-translate, pre-shrinkage) | `OnSettingsClick` auto-rebuild + Slice 2f geometry-change handler + filter | input for full-pipeline regenerate after settings/geometry change |
-| `_lastSliceOutOfBounds` | `bool` | post-slice check (Slice 2d) | `OnSendToRoboDKClick` (block), `OnRunAllClick` (short-circuit) | gate to prevent robot crash |
+| `_lastSliceOutOfBounds` | `bool` | post-slice check (Slice 2d) | `OnSendToRoboDKClick` (block), `RunPipeline` result (stops Run all) | gate to prevent robot crash |
 | `_lastTranslationNote` | `string` | RunPipeline | `WithTranslationNote` (consumed once) | stash translation+scale message so completion status can append it |
 | `_hasSentToRoboDK` | `bool` | `PerformSendToRoboDK` (on success) | `OnSettingsClick` (warn-stale trigger) | tracks whether RoboDK is in the workflow this session |
 | `_gatedControls` | `List<Control>` | `BuildUI` | `OnSettingsClick` (unlock on first review), `ApplyReviewedState` (repaint) | controls disabled until `_settingsReviewed` |
