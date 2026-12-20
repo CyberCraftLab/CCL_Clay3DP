@@ -171,8 +171,9 @@ CCL_Clay3DP/
 │  └─ ClayPreview.cs            Preview Clay bead meshes
 └─ RoboDK/
    ├─ FrameSerializer.cs        Frames + settings → temp JSON
-   └─ RoboDKSubprocess.cs       Generates & runs Python 3 script via RoboDK's
-                                embedded interpreter
+   ├─ RoboDKSubprocess.cs       Generates & runs Python 3 script via RoboDK's
+   │                            embedded interpreter
+   └─ SendResult.cs             Reads RoboDK's answer from the script's log
 ```
 
 ### Rhino layers produced
