@@ -112,6 +112,9 @@ namespace CCL_Clay3DP.Models
             {
                 Depth = (double)ymax - (double)ymin;
             }
+            // Drop the old values: kept, they would be saved again and undo
+            // every later change to the build volume.
+            _legacy = null;
         }
     }
 
