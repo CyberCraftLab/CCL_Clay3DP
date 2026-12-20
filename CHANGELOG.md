@@ -21,6 +21,9 @@ while the plugin is pre-release.
 
 - **Run all no longer sends the previous part.** It now stops when the
   pick is cancelled or the slice is refused.
+- **Send to RoboDK refuses an outdated toolpath.** If the part, the
+  slicing settings, the Spiral / Layer mode or the clay bead changed since
+  the last slice, it asks for a new slice first.
 - **Unreadable settings are no longer overwritten.** If `settings.json` is
   damaged, the plugin says so, and saving keeps the old file as
   `settings.unreadable-<date>.json`. A failed save is reported.
