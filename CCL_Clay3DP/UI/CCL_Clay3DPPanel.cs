@@ -107,19 +107,27 @@ namespace CCL_Clay3DP.UI
         // enough to feel responsive after a single click-and-drop edit.
         private UITimer _rebuildDebounce;
 
-
-        // Workflow controls disabled until the user reviews Settings at least
-        // once in this session. Avoids users clicking Slice with stale or
-        // unconfigured params.
+        // Workflow controls, disabled while _unlocked is false. The panel
+        // starts unlocked when the saved settings are usable; otherwise the
+        // user has to save Settings first.
         private readonly List<Control> _gatedControls = new List<Control>();
-        private bool _settingsReviewed = false;
+        private bool _unlocked;
 
         public CCL_Clay3DPPanel()
         {
             _settings = SettingsManager.Load();
+            string lockedReason =
+                SettingsManager.LoadProblem != null
+                    ? "Saved settings could not be read — using defaults. Open Settings for details."
+                : !SettingsManager.HasSavedSettings
+                    ? "Open Settings to begin"
+                : LayerExceedsBead
+                    ? "Layer height is larger than the bead — open Settings to begin"
+                : null;
+            _unlocked = lockedReason == null;
             BuildUI();
-            if (SettingsManager.LoadProblem != null)
-                SetStatus("Saved settings could not be read — using defaults. Open Settings for details.");
+            _console.AddLine(lockedReason ?? "Ready — check the values above, then pick a part",
+                _unlocked ? CciConsole.LineKind.Normal : CciConsole.LineKind.Warn);
 
             // Debounced auto-rebuild on source-geometry transform.
             // Subscribe to the global Rhino event; the handler filters
@@ -180,7 +188,6 @@ namespace CCL_Clay3DP.UI
             var secondary = BuildSecondary();
             _console = new CciConsole(visibleLines: 5);
 
-            // Gate the workflow — disabled until Settings is reviewed once.
             _gatedControls.Add(_sliceBtn);
             _gatedControls.Add(_analyzeBtn);
             _gatedControls.Add(_sendBtn);
@@ -189,7 +196,7 @@ namespace CCL_Clay3DP.UI
             _gatedControls.Add(_analysisChannel);
             _gatedControls.Add(_presetChips);
             _gatedControls.Add(_modeSeg);
-            foreach (var c in _gatedControls) c.Enabled = false;
+            foreach (var c in _gatedControls) c.Enabled = _unlocked;
 
             var body = new StackLayout
             {
@@ -210,8 +217,7 @@ namespace CCL_Clay3DP.UI
             };
 
             RefreshFromSettings();
-            ApplyReviewedState();
-            _console.AddLine("Open Settings to begin", CciConsole.LineKind.Warn);
+            ApplyLockState();
         }
 
         // ---- Workflow-rail builders -----------------------------------
@@ -368,6 +374,11 @@ namespace CCL_Clay3DP.UI
 
         // ---- State / refresh helpers ----------------------------------
 
+        // Such a slice is refused: the bead would not bond to the layer below.
+        // Equal is fine (layer == bead).
+        private bool LayerExceedsBead =>
+            _settings.Helix.LayerHeight > _settings.Clay.BeadDiameter + 1e-6;
+
         private int PresetIndex()
         {
             switch (_settings.Clay.PresetName)
@@ -410,9 +421,13 @@ namespace CCL_Clay3DP.UI
                 $"{(_settings.Helix.SpiralSlice ? "Spiral" : "Layer")}  ·  " +
                 $"{_settings.Helix.LayerHeight:0.#}mm layer  ·  " +
                 $"{(_settings.Helix.DirectionCCW ? "CCW" : "CW")}";
+            var extras = new List<string>();
+            if (_settings.Base.EnableBase) extras.Add($"Base {_settings.Base.LayerCount} layers");
+            if (!_settings.Helix.SpiralSlice && _settings.Helix.OuterWallBracing) extras.Add("Bracing");
+            if (extras.Count > 0) _sliceSub.Text += "\n" + string.Join("  ·  ", extras);
             _sendSub.Text =
-                $"Nozzle {_settings.Robot.NozzleTool}  ·  " +
-                $"{_settings.Robot.FeedRate:0}mm/s  ·  S{_settings.Robot.SpindleSpeed:0}";
+                $"Nozzle {_settings.Robot.NozzleTool}  ·  S{_settings.Robot.SpindleSpeed:0}\n" +
+                $"{_settings.Robot.FeedRate:0.#}mm/s print  ·  {_settings.Robot.TravelSpeed:0.#}mm/s travel";
         }
 
         // Pull panel selectors + readouts back in line with _settings (after
@@ -426,11 +441,11 @@ namespace CCL_Clay3DP.UI
             RefreshStepSubs();
         }
 
-        // Drive the locked vs. unlocked look from _settingsReviewed. Locked:
+        // Drive the locked vs. unlocked look from _unlocked. Locked:
         // all three nodes dimmed. Unlocked: step 01 active, 02/03 idle.
-        private void ApplyReviewedState()
+        private void ApplyLockState()
         {
-            bool r = _settingsReviewed;
+            bool r = _unlocked;
             _node1.State = r ? CciRailNode.NodeState.Active : CciRailNode.NodeState.Locked;
             _node2.State = r ? CciRailNode.NodeState.Idle : CciRailNode.NodeState.Locked;
             _node3.State = r ? CciRailNode.NodeState.Idle : CciRailNode.NodeState.Locked;
@@ -455,17 +470,16 @@ namespace CCL_Clay3DP.UI
 
             _settings = SettingsManager.Load();
 
-            // First successful review unlocks the rest of the workflow.
-            if (!_settingsReviewed)
+            if (!_unlocked)
             {
-                _settingsReviewed = true;
+                _unlocked = true;
                 foreach (var c in _gatedControls) c.Enabled = true;
             }
 
             // Re-sync the panel selectors/readouts with the (possibly changed)
             // settings, and refresh the locked/active node look.
             RefreshFromSettings();
-            ApplyReviewedState();
+            ApplyLockState();
 
             SetStatus("Settings saved");
 
@@ -587,7 +601,7 @@ namespace CCL_Clay3DP.UI
             // either the layer height or the bead diameter in Settings.
             // Tiny epsilon so equal-to-diameter (layer == bead, perfect
             // squash-flush) is allowed.
-            if (_settings.Helix.LayerHeight > _settings.Clay.BeadDiameter + 1e-6)
+            if (LayerExceedsBead)
             {
                 MessageBox.Show(
                     $"Layer height ({_settings.Helix.LayerHeight:F2} mm) exceeds " +
@@ -737,7 +751,7 @@ namespace CCL_Clay3DP.UI
             if (sliced)
             {
                 _node1.State = CciRailNode.NodeState.Done;
-                if (_settingsReviewed && _node2.State != CciRailNode.NodeState.Done)
+                if (_unlocked && _node2.State != CciRailNode.NodeState.Done)
                     _node2.State = CciRailNode.NodeState.Active;
             }
             return sliced && !_lastSliceOutOfBounds;

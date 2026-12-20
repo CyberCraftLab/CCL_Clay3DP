@@ -43,6 +43,9 @@ namespace CCL_Clay3DP.Settings
         /// default settings, for showing to the user; null when it didn't.</summary>
         public static string LoadProblem { get; private set; }
 
+        /// <summary>False on a fresh install, before the first save.</summary>
+        public static bool HasSavedSettings => File.Exists(ConfigFile);
+
         public static PipelineSettings Load()
         {
             // Migrate legacy settings on first load after rename
