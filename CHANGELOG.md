@@ -13,6 +13,22 @@ while the plugin is pre-release.
   panel is split up: document output moved to `Baking/`, build-volume
   pop-ups to `UI/BuildVolumeDialog.cs`, sampling helpers to `Core/`.
   Duplicated slicing, layer, bracing and heatmap code is merged.
+- **Default layer height is 2 mm** (was 4 mm, more than the default 3 mm
+  bead, so a fresh install refused to slice). Saved settings keep their
+  value.
+
+### Fixed
+
+- **Run all no longer sends the previous part.** It now stops when the
+  pick is cancelled or the slice is refused.
+- **Unreadable settings are no longer overwritten.** If `settings.json` is
+  damaged, the plugin says so, and saving keeps the old file as
+  `settings.unreadable-<date>.json`. A failed save is reported.
+- **Cancel in Settings discards imported values.**
+- **Build-volume changes stick** for settings files first saved before
+  v1.2.0-alpha.
+- **Apostrophes** in the project name or file paths no longer break
+  Send to RoboDK.
 
 ### Removed
 
