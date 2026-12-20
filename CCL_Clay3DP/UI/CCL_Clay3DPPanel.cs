@@ -82,6 +82,9 @@ namespace CCL_Clay3DP.UI
         private string _lastSliceSettingsKey;
         private bool _partChangedSinceSlice = false;
 
+        // A slice is running, possibly waiting for an answer from the user.
+        private bool _slicing = false;
+
         // Post-auto-translate, PRE-shrinkage cached selection. Used by
         // the auto-rebuild paths so a settings or geometry change re-runs
         // the full pipeline (shrinkage scale + checks + slice) on the
@@ -107,19 +110,27 @@ namespace CCL_Clay3DP.UI
         // enough to feel responsive after a single click-and-drop edit.
         private UITimer _rebuildDebounce;
 
-
-        // Workflow controls disabled until the user reviews Settings at least
-        // once in this session. Avoids users clicking Slice with stale or
-        // unconfigured params.
+        // Workflow controls, disabled while _unlocked is false. The panel
+        // starts unlocked when the saved settings are usable; otherwise the
+        // user has to save Settings first.
         private readonly List<Control> _gatedControls = new List<Control>();
-        private bool _settingsReviewed = false;
+        private bool _unlocked;
 
         public CCL_Clay3DPPanel()
         {
             _settings = SettingsManager.Load();
+            string lockedReason =
+                SettingsManager.LoadProblem != null
+                    ? "Saved settings could not be read — using defaults. Open Settings for details."
+                : !SettingsManager.HasSavedSettings
+                    ? "Open Settings to begin"
+                : LayerExceedsBead
+                    ? "Layer height is larger than the bead — open Settings to begin"
+                : null;
+            _unlocked = lockedReason == null;
             BuildUI();
-            if (SettingsManager.LoadProblem != null)
-                SetStatus("Saved settings could not be read — using defaults. Open Settings for details.");
+            _console.AddLine(lockedReason ?? "Ready — pick a part to slice",
+                _unlocked ? CciConsole.LineKind.Normal : CciConsole.LineKind.Warn);
 
             // Debounced auto-rebuild on source-geometry transform.
             // Subscribe to the global Rhino event; the handler filters
@@ -170,9 +181,13 @@ namespace CCL_Clay3DP.UI
                 CciSegmented.SegStyle.Solid, _settings.Helix.SpiralSlice ? 0 : 1);
             _modeSeg.SelectionChanged += (s, e) =>
             {
+                if (RefuseWhileSlicing())
+                {
+                    RefreshFromSettings();
+                    return;
+                }
                 _settings.Helix.SpiralSlice = _modeSeg.SelectedIndex == 0;
-                RefreshStepSubs();
-                SetStatus(_settings.Helix.SpiralSlice
+                SaveAndRegenerate(_settings.Helix.SpiralSlice
                     ? "Mode set to spiral slice" : "Mode set to layer slice");
             };
 
@@ -180,7 +195,6 @@ namespace CCL_Clay3DP.UI
             var secondary = BuildSecondary();
             _console = new CciConsole(visibleLines: 5);
 
-            // Gate the workflow — disabled until Settings is reviewed once.
             _gatedControls.Add(_sliceBtn);
             _gatedControls.Add(_analyzeBtn);
             _gatedControls.Add(_sendBtn);
@@ -189,7 +203,7 @@ namespace CCL_Clay3DP.UI
             _gatedControls.Add(_analysisChannel);
             _gatedControls.Add(_presetChips);
             _gatedControls.Add(_modeSeg);
-            foreach (var c in _gatedControls) c.Enabled = false;
+            foreach (var c in _gatedControls) c.Enabled = _unlocked;
 
             var body = new StackLayout
             {
@@ -210,8 +224,7 @@ namespace CCL_Clay3DP.UI
             };
 
             RefreshFromSettings();
-            ApplyReviewedState();
-            _console.AddLine("Open Settings to begin", CciConsole.LineKind.Warn);
+            ApplyLockState();
         }
 
         // ---- Workflow-rail builders -----------------------------------
@@ -368,6 +381,11 @@ namespace CCL_Clay3DP.UI
 
         // ---- State / refresh helpers ----------------------------------
 
+        // Such a slice is refused: the bead would not bond to the layer below.
+        // Equal is fine (layer == bead).
+        private bool LayerExceedsBead =>
+            _settings.Helix.LayerHeight > _settings.Clay.BeadDiameter + 1e-6;
+
         private int PresetIndex()
         {
             switch (_settings.Clay.PresetName)
@@ -378,19 +396,70 @@ namespace CCL_Clay3DP.UI
             }
         }
 
-        // Apply a preset's derived fields to the in-memory settings, leaving
-        // the user's water % / shrinkage choices intact (mirrors the Settings
-        // dialog's OnPresetChanged, which only touches preset-derived values).
+        // Apply a preset's own fields, leaving the user's water % / shrinkage
+        // choices intact (mirrors the Settings dialog's OnPresetChanged).
+        // Asks first when that would overwrite values the user has edited.
         private void ApplyPreset(string name)
         {
             if (string.IsNullOrEmpty(name)) return;
+            var clay = _settings.Clay;
             var preset = ClayPresets.Get(name);
-            _settings.Clay.PresetName = preset.PresetName;
-            _settings.Clay.BeadDiameter = preset.BeadDiameter;
-            _settings.Clay.MaxOverhangAngle = preset.MaxOverhangAngle;
-            _settings.Clay.MaterialDensity = preset.MaterialDensity;
-            RefreshMaterialCard();
-            SetStatus($"Preset set to {preset.PresetName}");
+            if (RefuseWhileSlicing() || !ConfirmReplaceEditedClay(preset))
+            {
+                RefreshFromSettings();
+                return;
+            }
+            clay.PresetName = preset.PresetName;
+            clay.BeadDiameter = preset.BeadDiameter;
+            clay.MaxOverhangAngle = preset.MaxOverhangAngle;
+            clay.MaterialDensity = preset.MaterialDensity;
+            SaveAndRegenerate($"Preset set to {preset.PresetName}");
+        }
+
+        private bool ConfirmReplaceEditedClay(ClayMaterialSettings next)
+        {
+            var now = _settings.Clay;
+            bool edited = !ClayPresets.All.TryGetValue(now.PresetName ?? "", out var original)
+                || now.BeadDiameter != original.BeadDiameter
+                || now.MaxOverhangAngle != original.MaxOverhangAngle
+                || now.MaterialDensity != original.MaterialDensity;
+            if (!edited) return true;
+
+            return MessageBox.Show(
+                $"Switching to {next.PresetName} replaces your own clay values:\n\n" +
+                $"Bead diameter: {now.BeadDiameter:0.##} → {next.BeadDiameter:0.##} mm\n" +
+                $"Max overhang: {now.MaxOverhangAngle:0.##} → {next.MaxOverhangAngle:0.##}°\n" +
+                $"Density: {now.MaterialDensity:0.##} → {next.MaterialDensity:0.##} g/cm³\n\n" +
+                "Switch anyway?",
+                "Replace your clay values?",
+                MessageBoxButtons.YesNo, MessageBoxType.Question,
+                MessageBoxDefaultButton.No) == DialogResult.Yes;
+        }
+
+        // A panel selector changed _settings: keep the change for the next
+        // session and bring the toolpath up to date.
+        private void SaveAndRegenerate(string status)
+        {
+            RefreshFromSettings();
+            ApplyLockState();
+            try
+            {
+                SettingsManager.Save(_settings);
+                SetStatus(status);
+            }
+            catch (Exception ex)
+            {
+                SetStatus($"{status}, but it could not be saved: {ex.Message}");
+            }
+            RegenerateAfterSettingsChange();
+        }
+
+        // The panel stays clickable while a slice runs or waits for an answer
+        // in the command line. Changing settings then would mix old and new.
+        private bool RefuseWhileSlicing()
+        {
+            if (_slicing) SetStatus("Finish or cancel the current slice first");
+            return _slicing;
         }
 
         private void RefreshMaterialCard()
@@ -410,9 +479,13 @@ namespace CCL_Clay3DP.UI
                 $"{(_settings.Helix.SpiralSlice ? "Spiral" : "Layer")}  ·  " +
                 $"{_settings.Helix.LayerHeight:0.#}mm layer  ·  " +
                 $"{(_settings.Helix.DirectionCCW ? "CCW" : "CW")}";
+            var extras = new List<string>();
+            if (_settings.Base.EnableBase) extras.Add($"Base {_settings.Base.LayerCount} layers");
+            if (!_settings.Helix.SpiralSlice && _settings.Helix.OuterWallBracing) extras.Add("Bracing");
+            if (extras.Count > 0) _sliceSub.Text += "\n" + string.Join("  ·  ", extras);
             _sendSub.Text =
-                $"Nozzle {_settings.Robot.NozzleTool}  ·  " +
-                $"{_settings.Robot.FeedRate:0}mm/s  ·  S{_settings.Robot.SpindleSpeed:0}";
+                $"Nozzle {_settings.Robot.NozzleTool}  ·  S{_settings.Robot.SpindleSpeed:0}\n" +
+                $"{_settings.Robot.FeedRate:0.#}mm/s print  ·  {_settings.Robot.TravelSpeed:0.#}mm/s travel";
         }
 
         // Pull panel selectors + readouts back in line with _settings (after
@@ -426,11 +499,11 @@ namespace CCL_Clay3DP.UI
             RefreshStepSubs();
         }
 
-        // Drive the locked vs. unlocked look from _settingsReviewed. Locked:
+        // Drive the locked vs. unlocked look from _unlocked. Locked:
         // all three nodes dimmed. Unlocked: step 01 active, 02/03 idle.
-        private void ApplyReviewedState()
+        private void ApplyLockState()
         {
-            bool r = _settingsReviewed;
+            bool r = _unlocked;
             _node1.State = r ? CciRailNode.NodeState.Active : CciRailNode.NodeState.Locked;
             _node2.State = r ? CciRailNode.NodeState.Idle : CciRailNode.NodeState.Locked;
             _node3.State = r ? CciRailNode.NodeState.Idle : CciRailNode.NodeState.Locked;
@@ -441,6 +514,7 @@ namespace CCL_Clay3DP.UI
 
         private void OnSettingsClick(object sender, EventArgs e)
         {
+            if (RefuseWhileSlicing()) return;
             if (SettingsManager.LoadProblem != null)
             {
                 MessageBox.Show(SettingsManager.LoadProblem,
@@ -455,20 +529,30 @@ namespace CCL_Clay3DP.UI
 
             _settings = SettingsManager.Load();
 
-            // First successful review unlocks the rest of the workflow.
-            if (!_settingsReviewed)
+            if (!_unlocked)
             {
-                _settingsReviewed = true;
+                _unlocked = true;
                 foreach (var c in _gatedControls) c.Enabled = true;
             }
 
             // Re-sync the panel selectors/readouts with the (possibly changed)
             // settings, and refresh the locked/active node look.
             RefreshFromSettings();
-            ApplyReviewedState();
+            ApplyLockState();
 
             SetStatus("Settings saved");
 
+            // Always re-bake the build-volume wireframe so a Build Volume
+            // settings change is visible even when there's nothing to
+            // regenerate.
+            if (RhinoDoc.ActiveDoc != null)
+                ToolpathBaker.BakeBuildVolume(RhinoDoc.ActiveDoc, _settings.BuildVolume);
+
+            RegenerateAfterSettingsChange();
+        }
+
+        private void RegenerateAfterSettingsChange()
+        {
             // After a settings change, any previously generated output is
             // stale (was computed with the old settings). Policy: wipe
             // and regenerate via the full pipeline — same code path as
@@ -481,11 +565,6 @@ namespace CCL_Clay3DP.UI
             // we leave that combo for the user to kick off with Slice.
             var doc = RhinoDoc.ActiveDoc;
             if (doc == null) return;
-
-            // Always re-bake the build-volume wireframe so a Build Volume
-            // settings change is visible even when there's nothing to
-            // regenerate.
-            ToolpathBaker.BakeBuildVolume(doc, _settings.BuildVolume);
 
             if (_lastResult == null && !GeneratedLayers.AnyContent(doc)) return;
 
@@ -522,10 +601,13 @@ namespace CCL_Clay3DP.UI
             // is reserved for the explicit "Send to RoboDK" button (and
             // "Run All" while it exists). If the user previously sent a
             // job in this session, the RoboDK side is now stale; tell
-            // them so they don't accidentally simulate / run the old
-            // program.
+            // them, once per send, so they don't accidentally simulate /
+            // run the old program.
             if (_hasSentToRoboDK)
+            {
+                _hasSentToRoboDK = false;
                 WarnRoboDKStaleAfterSettingsChange();
+            }
         }
 
         private void OnSliceClick(object sender, EventArgs e) => PickAndSlice();
@@ -579,6 +661,20 @@ namespace CCL_Clay3DP.UI
         /// </summary>
         private bool RunPipeline(GeometrySelection selection)
         {
+            if (RefuseWhileSlicing()) return false;
+            _slicing = true;
+            try
+            {
+                return CheckAndSlice(selection);
+            }
+            finally
+            {
+                _slicing = false;
+            }
+        }
+
+        private bool CheckAndSlice(GeometrySelection selection)
+        {
             // 0) Physical-feasibility gate. A layer height larger than
             // the bead diameter means the extruder is asked
             // to span a vertical gap larger than the bead's own
@@ -587,7 +683,7 @@ namespace CCL_Clay3DP.UI
             // either the layer height or the bead diameter in Settings.
             // Tiny epsilon so equal-to-diameter (layer == bead, perfect
             // squash-flush) is allowed.
-            if (_settings.Helix.LayerHeight > _settings.Clay.BeadDiameter + 1e-6)
+            if (LayerExceedsBead)
             {
                 MessageBox.Show(
                     $"Layer height ({_settings.Helix.LayerHeight:F2} mm) exceeds " +
@@ -737,7 +833,7 @@ namespace CCL_Clay3DP.UI
             if (sliced)
             {
                 _node1.State = CciRailNode.NodeState.Done;
-                if (_settingsReviewed && _node2.State != CciRailNode.NodeState.Done)
+                if (_unlocked && _node2.State != CciRailNode.NodeState.Done)
                     _node2.State = CciRailNode.NodeState.Active;
             }
             return sliced && !_lastSliceOutOfBounds;
@@ -1050,11 +1146,8 @@ namespace CCL_Clay3DP.UI
             }
         }
 
-        // Tracks whether the user has already sent to RoboDK in this session.
-        // Used to decide whether a settings-triggered auto-regenerate should
-        // also auto-push the updated toolpath to RoboDK — we only do that if
-        // RoboDK is already in the workflow; otherwise an auto-send would be
-        // surprising (it would spawn RoboDK out of the blue).
+        // RoboDK holds a program from this session that the user has not yet
+        // been told is out of date (see RegenerateAfterSettingsChange).
         private bool _hasSentToRoboDK = false;
 
         private static bool IsRoboDKRunning()
@@ -1086,20 +1179,15 @@ namespace CCL_Clay3DP.UI
         }
 
         /// <summary>
-        /// One-shot informational warning: settings changed and the Rhino
-        /// toolpath was cleared, but RoboDK still holds the toolpath from
-        /// the previous Send. The user must Slice + Send again to refresh
-        /// it. Fires only when auto-rebuild can't propagate (Layer mode, or
-        /// when the geometry reference was lost).
+        /// The settings changed, but RoboDK still holds the program from the
+        /// previous Send; the user must send again to refresh it.
         /// </summary>
         private void WarnRoboDKStaleAfterSettingsChange()
         {
             MessageBox.Show(
-                "Settings changed and the previous Rhino toolpath was cleared, " +
-                "but the RoboDK session still holds the toolpath from the " +
-                "previous Send.\n\n" +
-                "Click Slice and then Send to RoboDK to refresh it before " +
-                "running the next print.",
+                "The settings changed, but RoboDK still holds the program " +
+                "from your last Send.\n\n" +
+                "Send to RoboDK again before you print.",
                 "CCL_Clay3DP — RoboDK out of sync",
                 MessageBoxButtons.OK,
                 MessageBoxType.Warning);
@@ -1395,6 +1483,11 @@ namespace CCL_Clay3DP.UI
         private void OnRebuildDebounceElapsed(object sender, EventArgs e)
         {
             _rebuildDebounce.Stop();
+            if (_slicing)
+            {
+                _rebuildDebounce.Start(); // try again when the slice is done
+                return;
+            }
 
             // Layer + Bracing combo prompts mid-slice; auto-rebuilding
             // on every geometry edit would spam those prompts. Same

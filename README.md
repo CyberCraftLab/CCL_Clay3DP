@@ -93,9 +93,11 @@ configuration in RoboDK.
    `3DP_Template` machining project, and regenerates the robot
    program using the CCL KUKA post processor.
 
-**Workflow gating.** The Settings form is the first thing the user must
-interact with; all other workflow controls (the 01 / 02 / 03 steps, preset chips, mode switch, Run all, Preview clay)
-stay disabled until Settings has been reviewed once in the session.
+**Workflow gating.** The panel is ready to use with the saved settings.
+The workflow controls (the 01 / 02 / 03 steps, preset chips, mode switch,
+Run all, Preview clay) are only disabled until Settings is saved when there
+are no saved settings yet, they can't be read, or the layer height is
+larger than the bead.
 Switching between Spiral and Layer modes automatically clears the other
 mode's generated layers on the next Slice, so the Rhino Layers panel
 always reflects only the current mode. RoboDK never launches
@@ -303,10 +305,10 @@ Rhino via `_PlugInManager → Install…`.
    the clay-material card, preset chips, the Spiral / Layer mode
    switch, the numbered **01 Slice / 02 Analyze / 03 Send to RoboDK**
    steps, **Run all** / **Preview clay**, and a status console. The
-   steps stay dimmed until Settings has been saved once, then turn
-   yellow (current) and green (done) as you work through them. The
-   preset chips and mode switch are shortcuts for the same values in
-   Settings. `CciGallery` opens a preview of every panel control.
+   steps turn yellow (current) and green (done) as you work through
+   them; on a fresh install they stay dimmed until Settings has been
+   saved once. The preset chips and mode switch are shortcuts for the
+   same values in Settings: a change is saved and re-slices the part. `CciGallery` opens a preview of every panel control.
 2. Click **Settings** to configure:
    - **Clay material**: preset (Porcelain / Stoneware / Earthenware) or
      custom bead diameter, max overhang, density; water %; shrinkage

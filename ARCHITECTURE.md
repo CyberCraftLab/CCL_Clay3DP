@@ -127,7 +127,7 @@ Since v1.3.0-alpha the panel is the CCI "Workflow Rail" layout, built by `BuildU
 | Secondary | `BuildSecondary` | **Run all**, **Preview clay** | `OnRunAllClick`, `OnPreviewClayModelClick` |
 | Console | `BuildUI` | `CciConsole` (5 visible lines) | fed by `SetStatus` / `SetDetail` |
 
-The chips and mode switch change `_settings` in memory only (saved on the next Settings OK). `RefreshFromSettings` syncs them back after Settings is saved, using `SetSelectedQuiet` so no handlers fire.
+The chips and mode switch go through `SaveAndRegenerate`: save to `settings.json`, then `RegenerateAfterSettingsChange`, the same re-slice as after Settings OK. `ApplyPreset` asks first (`ConfirmReplaceEditedClay`) when the current clay values were edited. `RefreshFromSettings` syncs the controls with `_settings`, using `SetSelectedQuiet` so no handlers fire.
 
 ```mermaid
 flowchart TD
@@ -156,7 +156,8 @@ flowchart TD
 
 **Key gates that block buttons / pipeline runs:**
 
-- `_settingsReviewed` — the 01/02/03 buttons, analysis channel, Run all, Preview clay, preset chips and mode switch are disabled until the user opens Settings at least once per session. Avoids users running with stale defaults. `ApplyReviewedState` also drives the rail nodes: all **Locked** (dimmed) before review; after it 01 **Active**, 02/03 **Idle**. A successful slice / analysis / send marks its node **Done** (and a slice activates 02). Cci controls don't repaint on their own when `Enabled` flips, so `ApplyReviewedState` invalidates them.
+- `_unlocked` — true from the start when the saved settings are usable. With no saved settings, unreadable ones, or a layer height above the bead, the 01/02/03 buttons, analysis channel, Run all, Preview clay, preset chips and mode switch stay disabled until Settings is saved. `ApplyLockState` also drives the rail nodes: all **Locked** (dimmed) while locked; otherwise 01 **Active**, 02/03 **Idle**. A successful slice / analysis / send marks its node **Done** (and a slice activates 02). Cci controls don't repaint on their own when `Enabled` flips, so `ApplyLockState` invalidates them.
+- `_slicing` — while a slice runs or waits for an answer in the command line, Settings, the chips, the mode switch and a second slice are refused (`RefuseWhileSlicing`). A geometry-change rebuild waits until it is done.
 - `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d). When true, Send shows a "robot would crash" popup and refuses to run. RunAll stops before Analyze + Send.
 - **Outdated toolpath** — Send refuses when `_partChangedSinceSlice` is set or `SlicingSettingsKey(_settings)` differs from `_lastSliceSettingsKey`. Speeds and nozzle are not part of the key; they are applied when sending.
 - **Layer height ≤ bead diameter** (Slice 5a) — checked at the top of RunPipeline (and again at the top of OnPreviewClayModelClick). Layer height larger than bead diameter is physically impossible (clay can't span a vertical gap larger than itself); rejected with an explanatory popup before any state changes.
@@ -174,7 +175,7 @@ flowchart TD
     Pick -->|null| Cancel1([cancelled])
     Pick --> RunPipelineIn
 
-    SettingsAuto[OnSettingsClick<br/>auto-rebuild — Slice 2e] --> LBCheck1{Layer + Bracing?}
+    SettingsAuto[Settings OK, preset or mode<br/>auto-rebuild — Slice 2e] --> LBCheck1{Layer + Bracing?}
     LBCheck1 -->|yes| Fallback1([clear + 'click Slice'<br/>fallback message])
     LBCheck1 -->|no| RunPipelineIn2[RunPipeline _lastRawGeometry]
 
@@ -380,18 +381,19 @@ classDiagram
 
 | Field | Type | Set by | Read by | Purpose |
 |---|---|---|---|---|
-| `_settings` | `PipelineSettings` | ctor (`Load`), `OnSettingsClick` | every handler | live settings used by the pipeline |
-| `_settingsReviewed` | `bool` | `OnSettingsClick` (first OK) | button enable gate | force user through Settings before slicing |
+| `_settings` | `PipelineSettings` | ctor (`Load`), `OnSettingsClick`, `ApplyPreset`, mode switch | every handler | live settings used by the pipeline |
+| `_unlocked` | `bool` | ctor (settings usable), `OnSettingsClick` (OK) | button enable gate | ask for Settings only when they are missing or unusable |
+| `_slicing` | `bool` | `RunPipeline` | `RefuseWhileSlicing`, `OnRebuildDebounceElapsed` | no settings change or second slice mid-run |
 | `_lastResult` | `SpiralResult` | runners (`RunSliceAndBake`, `RunLayerSlice`) | `OnAnalyzeClick`, `OnSendToRoboDKClick`, post-slice check | toolpath cache for Analyze + Send |
 | `_lastGeometry` | `GeometrySelection` | runners | `OnAnalyzeClick` (heatmap), `OnSettingsClick` (marker re-bake) | scaled selection used by heatmap display |
 | `_lastRawGeometry` | `GeometrySelection` | `RunPipeline` (post-translate, pre-shrinkage) | `OnSettingsClick` auto-rebuild + Slice 2f geometry-change handler + filter | input for full-pipeline regenerate after settings/geometry change |
 | `_lastSliceOutOfBounds` | `bool` | post-slice check (Slice 2d) | `OnSendToRoboDKClick` (block), `RunPipeline` result (stops Run all) | gate to prevent robot crash |
 | `_lastSliceSettingsKey`, `_partChangedSinceSlice` | `string`, `bool` | `FinishSlice`; `OnRhinoObjectReplaced` (reset in `RunPipeline`) | `OnSendToRoboDKClick` (block) | never send a toolpath that no longer matches the part or settings |
 | `_lastTranslationNote` | `string` | RunPipeline | `WithTranslationNote` (consumed once) | stash translation+scale message so completion status can append it |
-| `_hasSentToRoboDK` | `bool` | `PerformSendToRoboDK` (on success) | `OnSettingsClick` (warn-stale trigger) | tracks whether RoboDK is in the workflow this session |
-| `_gatedControls` | `List<Control>` | `BuildUI` | `OnSettingsClick` (unlock on first review), `ApplyReviewedState` (repaint) | controls disabled until `_settingsReviewed` |
+| `_hasSentToRoboDK` | `bool` | `PerformSendToRoboDK` (on success) | `RegenerateAfterSettingsChange` (warns once, then resets) | RoboDK holds a program the user has not been told is out of date |
+| `_gatedControls` | `List<Control>` | `BuildUI` | `OnSettingsClick` (unlock), `ApplyLockState` (repaint) | controls disabled while `_unlocked` is false |
 | `_console` | `CciConsole` | `BuildUI` | `SetStatus`, `SetDetail` | status log (keeps last 200 lines; replaced the status/detail labels) |
-| `_node1` / `_node2` / `_node3` | `CciRailNode` | `BuildRail` | `ApplyReviewedState`, end of slice / analyze / send | 01/02/03 step state (Locked / Idle / Active / Done) |
+| `_node1` / `_node2` / `_node3` | `CciRailNode` | `BuildRail` | `ApplyLockState`, end of slice / analyze / send | 01/02/03 step state (Locked / Idle / Active / Done) |
 | `_presetChips`, `_modeSeg`, `_analysisChannel` | `CciSegmented` | `BuildUI`, `BuildRail` | `ApplyPreset`, mode handler, `OnAnalyzeClick`; synced by `RefreshFromSettings` | panel-level selectors mirroring settings |
 | `_materialPreset`, `_materialMeta`, `_sliceSub`, `_sendSub` | `Label` | `BuildMaterialCard`, `BuildRail` | `RefreshMaterialCard`, `RefreshStepSubs` | readouts of the current settings on the card and step subtitles |
 | `_suppressGeometryChangeRebuild` | `bool` | wraps `doc.Objects.Transform` in RunPipeline | `OnRhinoObjectReplaced` handler | recursion guard (Slice 2f) — prevents our own auto-translate from re-firing the geometry-change rebuild → infinite loop |
@@ -413,7 +415,7 @@ classDiagram
 | Heatmap colors | `Analysis/HeatmapDisplay.cs` — scoring and colours |
 | RoboDK send / launch issues | `RoboDK/RoboDKSubprocess.cs` (Python script generator) + `UI/CCL_Clay3DPPanel.cs` → `PerformSendToRoboDK` |
 | Status messages / console | `UI/CCL_Clay3DPPanel.cs` → `SetStatus`, `SetDetail`, `WithTranslationNote`; drawing in `UI/Controls/CciConsole.cs` |
-| Panel layout, rail states, preset chips / mode switch | `UI/CCL_Clay3DPPanel.cs` → `BuildUI`, `BuildHeader`, `BuildRail`, `ApplyReviewedState`, `RefreshFromSettings` |
+| Panel layout, rail states, preset chips / mode switch | `UI/CCL_Clay3DPPanel.cs` → `BuildUI`, `BuildHeader`, `BuildRail`, `ApplyLockState`, `RefreshFromSettings` |
 | Look of a control (colour, font, spacing) | `UI/CciTheme.cs` first, then the control in `UI/Controls/`; check it in `CciGallery` |
 | Version shown in the panel | `CCL_Clay3DP.csproj` `<Version>` (read by `CciBadge.ForPluginVersion`) |
 | Toolpath spacing / seams | `Core/SpiralInterpolator.cs` (spiral), `Core/LayerToolpath.cs` (layer mode), `Core/FlatFrames.cs` (skirt + base) |
