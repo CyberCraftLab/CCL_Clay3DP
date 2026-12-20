@@ -27,7 +27,8 @@ namespace CCL_Clay3DP.UI.Controls
     ///     channel: Clay|Robot|Both).
     ///   • <b>Chips</b> — text-width boxes with gaps; the active one gets a
     ///     yellow border + soft accent fill (preset chips:
-    ///     Porcelain|Stoneware|Earthenware).
+    ///     Porcelain|Stoneware|Earthenware). They shrink when the control is
+    ///     too narrow for them.
     ///
     /// Replaces the stock <see cref="DropDown"/> / <see cref="CheckBox"/>
     /// used today for mode, channel, and preset selection. Raises
@@ -46,6 +47,8 @@ namespace CCL_Clay3DP.UI.Controls
         private const int SolidHeight = 28;
         private const int ChipHeight = 24;
         private const int ChipPadX = 12;
+        private const int ChipMinPadX = 4;
+        private const float ChipMinTextScale = 0.75f;
         private const int ChipGap = 8;
         private const int FontSize = 10;
         private const float Em = 0.06f;
@@ -58,13 +61,6 @@ namespace CCL_Clay3DP.UI.Controls
             _style = style;
             _selected = Clamp(selected);
             Height = style == SegStyle.Solid ? SolidHeight : ChipHeight;
-
-            // Chips are intrinsically sized; give the layout a width to use.
-            if (style == SegStyle.Chips)
-            {
-                var rects = ComputeRects();
-                Width = rects.Length == 0 ? 0 : (int)Math.Ceiling(rects[rects.Length - 1].Right);
-            }
         }
 
         public int SelectedIndex
@@ -104,14 +100,17 @@ namespace CCL_Clay3DP.UI.Controls
             return i;
         }
 
-        private static Font Font() { return CciTheme.Sans(FontSize, CciTheme.CciWeight.Medium); }
-        private static float Track() { return CciDraw.Tracking(FontSize, Em); }
+        private static Font Font(float scale = 1f) { return CciTheme.Sans(FontSize * scale, CciTheme.CciWeight.Medium); }
+        private static float Track(float scale = 1f) { return CciDraw.Tracking(FontSize * scale, Em); }
 
         // Per-segment rectangles. Solid spans the control width equally;
         // chips are measured to their text. Used by both paint and hit-test
         // so they never disagree.
-        private RectangleF[] ComputeRects()
+        private RectangleF[] ComputeRects() => ComputeRects(out _);
+
+        private RectangleF[] ComputeRects(out float textScale)
         {
+            textScale = 1f;
             var rects = new RectangleF[_items.Count];
             if (_items.Count == 0) return rects;
 
@@ -125,12 +124,26 @@ namespace CCL_Clay3DP.UI.Controls
             {
                 var font = Font();
                 float tr = Track();
+                var text = new float[_items.Count];
+                float allText = 0;
+                for (int i = 0; i < _items.Count; i++)
+                {
+                    text[i] = CciDraw.MeasureTracked(
+                        font, _items[i].ToUpperInvariant(), tr).Width;
+                    allText += text[i];
+                }
+
+                // Too narrow: first give up padding, then text size.
+                float gaps = ChipGap * (_items.Count - 1);
+                float pad = (Width - gaps - allText) / (2 * _items.Count);
+                pad = Math.Max(ChipMinPadX, Math.Min(ChipPadX, pad));
+                float room = Width - gaps - pad * 2 * _items.Count;
+                textScale = Math.Max(ChipMinTextScale, Math.Min(1f, room / allText));
+
                 float x = 0;
                 for (int i = 0; i < _items.Count; i++)
                 {
-                    float tw = CciDraw.MeasureTracked(
-                        font, _items[i].ToUpperInvariant(), tr).Width;
-                    float cw = tw + ChipPadX * 2;
+                    float cw = text[i] * textScale + pad * 2;
                     rects[i] = new RectangleF(x, 0, cw, Height);
                     x += cw + ChipGap;
                 }
@@ -160,9 +173,9 @@ namespace CCL_Clay3DP.UI.Controls
             var g = e.Graphics;
             g.AntiAlias = true;
             bool en = Enabled;
-            var font = Font();
-            float tr = Track();
-            var rects = ComputeRects();
+            var rects = ComputeRects(out float textScale);
+            var font = Font(textScale);
+            float tr = Track(textScale);
 
             g.FillRectangle(CciTheme.Bg, new RectangleF(0, 0, Width, Height));
 

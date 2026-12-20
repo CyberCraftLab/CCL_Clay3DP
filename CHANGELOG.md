@@ -7,6 +7,15 @@ while the plugin is pre-release.
 
 ## [Unreleased]
 
+### Added
+
+- **Run all shows a summary before it sends.** Part size, layers, toolpath
+  length, estimated print time, nozzle and warnings. Nothing goes to RoboDK
+  until **Send to RoboDK** is clicked there; **Close** keeps the toolpath.
+- **Analyze says how much is too steep**: the share of the surface steeper
+  than the clay's max overhang, without the flat bottom and top. It replaces
+  the "issues 0" that was always shown.
+
 ### Changed
 
 - **The panel is ready to use right away.** It no longer asks for Settings
@@ -16,6 +25,8 @@ while the plugin is pre-release.
 - **Clay preset and Spiral / Layer changes in the panel are saved** and
   re-slice the part, like a change in Settings. Switching preset asks first
   if it would replace clay values you edited.
+- **The panel fits a narrow dock** (from about 300 px) without sideways
+  scrolling. The version badge is hidden when there is no room for it.
 - **The "RoboDK out of sync" message appears once per send**, not on every
   settings change.
 - **Code cleanup, no change to toolpaths, frames or RoboDK output.** The
