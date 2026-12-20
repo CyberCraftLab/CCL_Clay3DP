@@ -39,48 +39,43 @@ namespace CCL_Clay3DP.Models
             public double Subsurface;
             /// <summary>Tint of the light that re-emerges from sub-surface scattering.</summary>
             public Color SubsurfaceColor;
-            /// <summary>Notes on the physical clay this preset represents.</summary>
-            public string Notes;
         }
 
         public static readonly Dictionary<string, ClayPbr> All =
             new Dictionary<string, ClayPbr>
             {
+                // High-fire (1200-1400°C). Density ~2.3-2.5 g/cm³. Low
+                // plasticity, very fine grain. Compressive strength fired
+                // 280-700 MPa. Shrinkage 12-18%. Distinctive thin-section
+                // translucency drives the small subsurface value.
                 ["Porcelain"] = new ClayPbr
                 {
                     BaseColor = Color.FromArgb(245, 235, 220),
                     Roughness = 0.85,
                     Subsurface = 0.15,
                     SubsurfaceColor = Color.FromArgb(250, 220, 200),
-                    Notes =
-                        "High-fire (1200-1400°C). Density ~2.3-2.5 g/cm³. Low " +
-                        "plasticity, very fine grain. Compressive strength fired " +
-                        "280-700 MPa. Shrinkage 12-18%. Distinctive thin-section " +
-                        "translucency drives the small subsurface value.",
                 },
+                // Mid-fire (1200-1300°C). CCL-ALTAR-01 default. Density ~2.2-2.4
+                // g/cm³. High plasticity, common throwing/printing body.
+                // Compressive strength fired 150-300 MPa. Shrinkage 10-13%.
+                // Opaque.
                 ["Stoneware"] = new ClayPbr
                 {
                     BaseColor = Color.FromArgb(165, 140, 115),
                     Roughness = 0.85,
                     Subsurface = 0.0,
                     SubsurfaceColor = Color.FromArgb(165, 140, 115),
-                    Notes =
-                        "Mid-fire (1200-1300°C). CCL-ALTAR-01 default. Density " +
-                        "~2.2-2.4 g/cm³. High plasticity, common throwing/printing " +
-                        "body. Compressive strength fired 150-300 MPa. Shrinkage " +
-                        "10-13%. Opaque.",
                 },
+                // Low-fire (950-1150°C). Terracotta from iron oxide. Density
+                // ~2.0-2.2 g/cm³. High plasticity, sandy texture. Porous after
+                // firing. Compressive strength fired 50-100 MPa. Shrinkage
+                // 5-10%.
                 ["Earthenware"] = new ClayPbr
                 {
                     BaseColor = Color.FromArgb(180, 100, 70),
                     Roughness = 0.9,
                     Subsurface = 0.0,
                     SubsurfaceColor = Color.FromArgb(180, 100, 70),
-                    Notes =
-                        "Low-fire (950-1150°C). Terracotta from iron oxide. Density " +
-                        "~2.0-2.2 g/cm³. High plasticity, sandy texture. Porous " +
-                        "after firing. Compressive strength fired 50-100 MPa. " +
-                        "Shrinkage 5-10%.",
                 },
             };
 

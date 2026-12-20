@@ -85,19 +85,6 @@ namespace CCL_Clay3DP.Analysis
         }
 
         /// <summary>
-        /// Bounding box of a Brep + Mesh selection (whichever is non-null).
-        /// Caller passes the post-translate, post-shrinkage selection so the
-        /// bbox reflects what the slicer will actually see.
-        /// </summary>
-        public static BoundingBox SelectionBoundingBox(GeometrySelection sel)
-        {
-            if (sel == null) return BoundingBox.Unset;
-            if (sel.Brep != null) return sel.Brep.GetBoundingBox(true);
-            if (sel.Mesh != null) return sel.Mesh.GetBoundingBox(true);
-            return BoundingBox.Unset;
-        }
-
-        /// <summary>
         /// Bounding box of every robot-visited point in the result —
         /// SkirtFrames + BaseFrames + part Frames combined. This is the
         /// authoritative post-slice check: catches base raft footprints

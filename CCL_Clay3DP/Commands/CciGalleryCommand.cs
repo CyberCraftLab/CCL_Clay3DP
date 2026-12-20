@@ -12,13 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// =====================================================================
-// THROWAWAY — design scaffolding, not a shipping feature.
-// `CciGallery` opens a dialog that shows the in-progress Cci* controls so
-// they can be eyeballed inside Rhino during the CCI window redesign
-// (feature/cci-window-redesign). Delete this file before the redesign
-// branch is merged.
-// =====================================================================
+// Developer aid: `CciGallery` opens a window with every Cci* control, so a
+// look change can be checked inside Rhino without running the workflow.
 
 using System;
 using Eto.Drawing;
@@ -43,7 +38,7 @@ namespace CCL_Clay3DP.Commands
         }
     }
 
-    /// <summary>Throwaway preview surface for the Slice 1 controls.</summary>
+    /// <summary>Preview window for the Cci* controls.</summary>
     internal class CciGalleryDialog : Dialog
     {
         private readonly Label _event;

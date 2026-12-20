@@ -5,6 +5,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning is [Semantic](https://semver.org/) with an `-alpha` suffix
 while the plugin is pre-release.
 
+## [Unreleased]
+
+### Changed
+
+- **Code cleanup, no change to toolpaths, frames or RoboDK output.** The
+  panel is split up: document output moved to `Baking/`, build-volume
+  pop-ups to `UI/BuildVolumeDialog.cs`, sampling helpers to `Core/`.
+  Duplicated slicing, layer, bracing and heatmap code is merged.
+
+### Removed
+
+- The unused per-frame printability analyzer and the `MinLayerBondRatio`
+  setting it read (the heatmap never used either). Existing
+  `settings.json` files still load.
+
 ## [1.3.0-alpha] — 2026-12-16
 
 New dock-panel UI, uniform-spacing toolpaths, configurable outer-wall

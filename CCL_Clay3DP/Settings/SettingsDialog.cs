@@ -17,6 +17,7 @@ using System.Linq;
 using Eto.Forms;
 using Eto.Drawing;
 using CCL_Clay3DP.Models;
+using CCL_Clay3DP.UI;
 
 namespace CCL_Clay3DP.Settings
 {
@@ -24,9 +25,7 @@ namespace CCL_Clay3DP.Settings
     {
         private readonly PipelineSettings _settings;
 
-        // Clay fields. MinLayerBondRatio is no longer exposed in the
-        // dialog (Issue #16) but the model field stays — the printability
-        // analyzer still reads it. Presets supply per-clay defaults.
+        // Clay fields. Presets supply per-clay defaults.
         private DropDown _presetDropDown;
         private NumericStepper _beadDiameter;
         private NumericStepper _maxOverhang;
@@ -38,15 +37,13 @@ namespace CCL_Clay3DP.Settings
         // Base fields (Issue #10) — multi-layer skirt + contour + 45-deg
         // cross-hatch infill raft for closed-loop / vase-style parts. The
         // dialog only exposes the on/off toggle and layer count; pattern
-        // and line spacing are hardcoded (see BaseSettings doc). Settings
-        // only in this commit; pipeline wired in follow-up slices.
+        // and line spacing are hardcoded (see BaseSettings doc).
         private CheckBox _enableBaseCheck;
         private NumericStepper _baseLayerCount;
 
-        // Toolpath fields. RadialOffset and StartAngle were removed from
-        // the dialog in Issue #16. RadialOffset was dead config and is
-        // gone from the model too; StartAngle is still consumed by the
-        // spiral interpolator and stays in the model with default 0.
+        // Toolpath fields. StartAngle is not offered here (Issue #16), but
+        // the spiral interpolator still uses it, so it stays in the model
+        // with default 0.
         private CheckBox _spiralSliceCheck;
         private CheckBox _outerWallBracingCheck;
         private NumericStepper _bracingContactPoints;
@@ -56,9 +53,7 @@ namespace CCL_Clay3DP.Settings
         private DropDown _directionDropDown;
         private NumericStepper _frameSpacingMm;
 
-        // Robot fields. Tilt mode / LeadAngle / VerticalBias were dead
-        // config (no pipeline ever read them) — removed from both the
-        // dialog and the model in Issue #16.
+        // Robot fields.
         private NumericStepper _feedRate;
         private NumericStepper _travelSpeed;
         private NumericStepper _maxWristAngularVel;
@@ -68,7 +63,7 @@ namespace CCL_Clay3DP.Settings
         private TextBox _stationTemplatePath;
         private TextBox _projectName;
 
-        // Build Volume fields. Slice 3 simplification: Width × Depth × Height
+        // Build Volume fields: Width × Depth × Height,
         // centered on world origin (build plate at world 0,0,0). Z always
         // starts at 0 (build plate); the model still exposes XMin/XMax/YMin/
         // YMax as computed properties for downstream consumers.
@@ -286,7 +281,7 @@ namespace CCL_Clay3DP.Settings
             browseStation.Click += (s, e) => BrowseFile(_stationTemplatePath, "RoboDK Station", "*.rdk");
 
             // --- Build Volume ---
-            // Slice 3: simplified to Width × Depth × Height (mm), centered
+            // Width × Depth × Height (mm), centered
             // on the world origin in XY (build plate at world 0,0,0). Z
             // always starts at 0 (the build plate). Wide ranges so any
             // reasonable robot cell fits. The wireframe box bakes onto
@@ -497,25 +492,9 @@ namespace CCL_Clay3DP.Settings
         private static Control BuildHeader()
         {
             const int LogoSize = 40;
-            Eto.Drawing.Image logoImage = null;
-            try
-            {
-                var asm = typeof(SettingsDialog).Assembly;
-                using (var stream = asm.GetManifestResourceStream("CCL_Clay3DP.CCLogo.png"))
-                {
-                    if (stream != null)
-                        logoImage = new Bitmap(stream);
-                }
-            }
-            catch
-            {
-                // Header degrades to title-only if the embedded resource
-                // can't be read — a built plugin should never hit this.
-            }
-
             var logoView = new ImageView
             {
-                Image = logoImage,
+                Image = PluginIcon.LoadLogo(),
                 Size = new Size(LogoSize, LogoSize),
             };
 
@@ -550,23 +529,13 @@ namespace CCL_Clay3DP.Settings
             _materialDensity.Value = _settings.Clay.MaterialDensity;
             _waterPercent.Value = _settings.Clay.WaterPercent;
             _enableShrinkageCheck.Checked = _settings.Clay.EnableShrinkageCompensation;
-            // Clamp imported value into the stepper's range so out-of-spec
-            // settings.json files don't blow up the dialog.
-            double clampedShrinkage = _settings.Clay.ShrinkagePercent;
-            if (clampedShrinkage < 0.0) clampedShrinkage = 0.0;
-            if (clampedShrinkage > 25.0) clampedShrinkage = 25.0;
-            _shrinkagePercent.Value = clampedShrinkage;
+            // Values with a limited range are clamped: an out-of-spec
+            // settings.json must not trip a stepper's min/max.
+            _shrinkagePercent.Value = Clamp(_settings.Clay.ShrinkagePercent, 0.0, 25.0);
 
             // Base
             _enableBaseCheck.Checked = _settings.Base.EnableBase;
-            // Clamp imported value into the stepper's range so out-of-spec
-            // settings.json files don't blow up the dialog with a min/max
-            // exception. Slice 2 will clamp again when the runtime consumes
-            // the value.
-            int clampedLayerCount = _settings.Base.LayerCount;
-            if (clampedLayerCount < 2) clampedLayerCount = 2;
-            if (clampedLayerCount > 10) clampedLayerCount = 10;
-            _baseLayerCount.Value = clampedLayerCount;
+            _baseLayerCount.Value = Clamp(_settings.Base.LayerCount, 2, 10);
 
             // Toolpath
             _spiralSliceCheck.Checked = _settings.Helix.SpiralSlice;
@@ -576,20 +545,10 @@ namespace CCL_Clay3DP.Settings
             _suppressSpiralNormalWarning = false;
             _layerHeight.Value = _settings.Helix.LayerHeight;
             _directionDropDown.SelectedIndex = _settings.Helix.DirectionCCW ? 0 : 1;
-            // Clamp imported value to [0.1, 50] so an out-of-spec settings.json
-            // (or a legacy file with no FrameSpacingMm at all — the default
-            // 10.0 sits inside the range) doesn't trip the stepper.
-            double clampedSpacing = _settings.Helix.FrameSpacingMm;
-            if (clampedSpacing < 0.1) clampedSpacing = 0.1;
-            if (clampedSpacing > 50.0) clampedSpacing = 50.0;
-            _frameSpacingMm.Value = clampedSpacing;
-            // Clamp imported value to [4,500] so an out-of-spec settings.json
-            // doesn't trip the stepper. No parity constraint — the generator
-            // doubles this internally, guaranteeing an even sample count.
-            int clampedBracingPts = _settings.Helix.BracingContactPoints;
-            if (clampedBracingPts < 4) clampedBracingPts = 4;
-            if (clampedBracingPts > 500) clampedBracingPts = 500;
-            _bracingContactPoints.Value = clampedBracingPts;
+            _frameSpacingMm.Value = Clamp(_settings.Helix.FrameSpacingMm, 0.1, 50.0);
+            // No parity constraint — the generator doubles this internally,
+            // guaranteeing an even sample count.
+            _bracingContactPoints.Value = Clamp(_settings.Helix.BracingContactPoints, 4, 500);
             _sinusoidalBracingCheck.Checked = _settings.Helix.SinusoidalBracing;
 
             // Robot
@@ -614,6 +573,9 @@ namespace CCL_Clay3DP.Settings
             UpdateBaseFieldsEnabled();
             UpdateShrinkageFieldsEnabled();
         }
+
+        private static double Clamp(double value, double min, double max) =>
+            value < min ? min : value > max ? max : value;
 
         private void SaveValues()
         {
@@ -675,15 +637,11 @@ namespace CCL_Clay3DP.Settings
             _beadDiameter.Value = preset.BeadDiameter;
             _maxOverhang.Value = preset.MaxOverhangAngle;
             _materialDensity.Value = preset.MaterialDensity;
-            // Preset's MinLayerBondRatio still applied to the underlying
-            // settings via _settings.Clay (PrintabilityAnalyzer reads it),
-            // but no longer surfaced in the dialog — write straight in.
-            _settings.Clay.MinLayerBondRatio = preset.MinLayerBondRatio;
         }
 
         /// <summary>
         /// Gray out base parameters when the feature is disabled. Mirrors
-        /// the pattern used for tilt-mode fields and toolpath-mode fields.
+        /// the pattern used for the toolpath-mode fields.
         /// </summary>
         private void UpdateBaseFieldsEnabled()
         {

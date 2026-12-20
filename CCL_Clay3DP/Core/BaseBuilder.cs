@@ -63,9 +63,7 @@ namespace CCL_Clay3DP.Core
 
     /// <summary>
     /// Builds the multi-layer base printed before a closed-loop / vase
-    /// part (Issue #10). Slice 1 added the settings; this slice (2+3
-    /// fused per project decision) adds the toolpath generation:
-    /// skirt + N × (contour + 45° cross-hatch infill).
+    /// part (Issue #10): skirt + N × (contour + 45° cross-hatch infill).
     ///
     /// Print order is [skirt, base layers, part]. The base sits at
     /// world Z 0..N·h; the caller is responsible for translating the
@@ -143,7 +141,7 @@ namespace CCL_Clay3DP.Core
             result.SkirtCurve = SkirtBuilder.BuildSkirt(footprint);
             if (result.SkirtCurve != null)
             {
-                result.SkirtFrames = SkirtBuilder.SampleSkirtFrames(
+                result.SkirtFrames = FlatFrames.SampleLoop(
                     result.SkirtCurve, frameSpacingMm);
             }
 
@@ -155,7 +153,7 @@ namespace CCL_Clay3DP.Core
                 var contour = footprint.DuplicateCurve();
                 contour.Translate(0.0, 0.0, z);
                 result.ContourCurves.Add(contour);
-                result.Frames.AddRange(SampleContourFrames(contour, frameSpacingMm));
+                result.Frames.AddRange(FlatFrames.SampleLoop(contour, frameSpacingMm));
 
                 // Infill: alternating ±45 per layer. Even layers (i=0,2,…)
                 // at +45°; odd layers at -45°. Stacked, this gives a
@@ -173,7 +171,7 @@ namespace CCL_Clay3DP.Core
                 {
                     if (segCurve == null) continue;
                     result.InfillCurves.Add(segCurve);
-                    result.Frames.AddRange(SampleInfillFrames(segCurve));
+                    result.Frames.AddRange(FlatFrames.AtVertices(segCurve as PolylineCurve));
                 }
             }
 
@@ -181,70 +179,38 @@ namespace CCL_Clay3DP.Core
         }
 
         /// <summary>
-        /// Sample a closed planar contour into frames suitable for the
-        /// robot. Mirrors SkirtBuilder.SampleSkirtFrames: uniform arc
-        /// length at frameSpacingMm (sample count derived from perimeter
-        /// per Issue #22), last sample coincides with first to close the
-        /// loop, frame YAxis = +Z so the build plate stays flat regardless
-        /// of the SpiralFollowsCurveNormal setting.
+        /// Build the base for <paramref name="part"/> if it is enabled and the
+        /// part has a closed lowest contour. <paramref name="lifted"/> is what
+        /// to slice afterwards: a copy of the part raised onto the base, or the
+        /// part itself when there is no base (return value null).
         /// </summary>
-        private static List<Plane> SampleContourFrames(Curve contour, double frameSpacingMm)
+        public static BaseResult BuildUnder(
+            GeometrySelection part, PipelineSettings settings,
+            out GeometrySelection lifted)
         {
-            var frames = new List<Plane>();
-            if (contour == null || frameSpacingMm <= 0.0) return frames;
+            lifted = part;
+            if (!settings.Base.EnableBase) return null;
 
-            double perimeter = contour.GetLength();
-            if (perimeter <= 0.0) return frames;
+            var bbox = part.GetBoundingBox();
+            if (!bbox.IsValid) return null;
 
-            int sampleCount = Math.Max(4, (int)Math.Ceiling(perimeter / frameSpacingMm));
-
-            double[] ts = contour.DivideByCount(sampleCount, true);
-            if (ts == null || ts.Length == 0) return frames;
-
-            foreach (var t in ts)
+            Curve lowestContour = ContourSlicer.SliceAt(
+                part, bbox.Min.Z + ContourSlicer.GroundClearanceMm);
+            if (lowestContour == null || !lowestContour.IsClosed)
             {
-                var pt = contour.PointAt(t);
-                var tan = contour.TangentAt(t);
-                var tanXY = new Vector3d(tan.X, tan.Y, 0.0);
-                if (!tanXY.Unitize()) tanXY = Vector3d.XAxis;
-                frames.Add(new Plane(pt, tanXY, Vector3d.ZAxis));
+                Rhino.RhinoApp.WriteLine(
+                    "[CCL_Clay3DP] Base enabled but the part's lowest contour " +
+                    "is not closed/recoverable — skipping base for this slice.");
+                return null;
             }
-            return frames;
-        }
 
-        /// <summary>
-        /// Sample an infill polyline into frames. Unlike the contour
-        /// case we use the polyline's own vertices directly — every
-        /// corner is a direction change that the robot must hit
-        /// exactly, so resampling by arc length would round them off.
-        /// Tangent at each vertex points to the next vertex (last
-        /// vertex inherits the previous segment's direction).
-        /// </summary>
-        private static List<Plane> SampleInfillFrames(Curve infill)
-        {
-            var frames = new List<Plane>();
-            if (infill == null) return frames;
+            var result = Build(lowestContour, settings.Base,
+                settings.Helix.LayerHeight, settings.Clay.BeadDiameter,
+                settings.Helix.FrameSpacingMm);
+            if (result.LayerCount == 0) return null;
 
-            var pc = infill as PolylineCurve;
-            if (pc == null) return frames;
-
-            int count = pc.PointCount;
-            if (count < 2) return frames;
-
-            for (int i = 0; i < count; i++)
-            {
-                Point3d pt = pc.Point(i);
-                Vector3d tan;
-                if (i < count - 1)
-                    tan = pc.Point(i + 1) - pt;
-                else
-                    tan = pt - pc.Point(i - 1);
-
-                var tanXY = new Vector3d(tan.X, tan.Y, 0.0);
-                if (!tanXY.Unitize()) tanXY = Vector3d.XAxis;
-                frames.Add(new Plane(pt, tanXY, Vector3d.ZAxis));
-            }
-            return frames;
+            lifted = part.Transformed(Transform.Translation(0.0, 0.0, result.TopZ));
+            return result;
         }
     }
 }

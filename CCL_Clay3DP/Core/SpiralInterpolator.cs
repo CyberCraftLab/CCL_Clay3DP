@@ -60,14 +60,6 @@ namespace CCL_Clay3DP.Core
         public const double DefaultPathSlicePitchMm = 0.5;
 
         /// <summary>
-        /// Distance, in mm, used to construct seam-alignment targets far
-        /// outside any plausible contour. Curve.ClosestPoint to a target
-        /// this far in seamDir resolves to the contour's extreme point in
-        /// that direction, which is what we want for the seam.
-        /// </summary>
-        private const double SeamRayDistanceMm = 10000.0;
-
-        /// <summary>
         /// Spatial tolerance for de-duplicating coincident endpoints when
         /// resampling closed curves — DivideByLength can return both T0
         /// and T1 on closed curves, which collapse to the same XYZ.
@@ -171,11 +163,10 @@ namespace CCL_Clay3DP.Core
 
         /// <summary>
         /// Re-slice the source brep/mesh at <paramref name="pitchMm"/>
-        /// between the Z range of <paramref name="contours"/>. Always
-        /// returns a fresh list — even on the no-refinement paths it
-        /// copies the input, because the caller mutates the returned
-        /// list (winding flips, seam rotation) and must not corrupt the
-        /// caller's contour list.
+        /// between the Z range of <paramref name="contours"/>. Without a
+        /// source, or when slicing finer would not refine anything, the input
+        /// curves themselves are returned in a new list — the caller then
+        /// changes their winding and seam in place.
         /// </summary>
         private static List<Curve> RefineContoursIfPossible(
             List<Curve> contours, Brep brep, Mesh mesh, double pitchMm)
@@ -384,10 +375,9 @@ namespace CCL_Clay3DP.Core
 
             foreach (var contour in contours)
             {
-                Point3d seamTarget = sharedCentroid + seamDir * SeamRayDistanceMm;
-                seamTarget = new Point3d(seamTarget.X, seamTarget.Y, contour.PointAtStart.Z);
-                if (contour.ClosestPoint(seamTarget, out double t))
-                    contour.ChangeClosedCurveSeam(t);
+                var centre = new Point3d(
+                    sharedCentroid.X, sharedCentroid.Y, ContourZ(contour));
+                SeamAlignment.Align(contour, centre, seamDir);
             }
         }
 

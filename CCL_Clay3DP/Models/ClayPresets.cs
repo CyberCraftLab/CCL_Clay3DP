@@ -26,7 +26,6 @@ namespace CCL_Clay3DP.Models
                     PresetName = "Porcelain",
                     BeadDiameter = 2.0,
                     MaxOverhangAngle = 15.0,
-                    MinLayerBondRatio = 0.6,
                     MaterialDensity = 2.4,
                 },
                 ["Stoneware"] = new ClayMaterialSettings
@@ -34,7 +33,6 @@ namespace CCL_Clay3DP.Models
                     PresetName = "Stoneware",
                     BeadDiameter = 3.0,
                     MaxOverhangAngle = 20.0,
-                    MinLayerBondRatio = 0.5,
                     MaterialDensity = 2.2,
                 },
                 ["Earthenware"] = new ClayMaterialSettings
@@ -42,7 +40,6 @@ namespace CCL_Clay3DP.Models
                     PresetName = "Earthenware",
                     BeadDiameter = 5.0,
                     MaxOverhangAngle = 25.0,
-                    MinLayerBondRatio = 0.4,
                     MaterialDensity = 1.8,
                 },
             };

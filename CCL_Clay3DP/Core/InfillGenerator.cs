@@ -50,7 +50,7 @@ namespace CCL_Clay3DP.Core
         /// <param name="angleDegrees">Infill direction in degrees,
         /// measured CCW from +X. Use +45 for even layers, -45 for odd.</param>
         /// <param name="lineSpacing">Distance between adjacent infill
-        /// scan lines, in mm. Slice 2+3 default = 1.5 × BeadDiameter.</param>
+        /// scan lines, in mm. BaseBuilder passes 1.5 × BeadDiameter.</param>
         /// <returns>One or more polyline curves covering the inside of
         /// the contour. Empty list if the contour is unusable or no scan
         /// line produced a segment.</returns>

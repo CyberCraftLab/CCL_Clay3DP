@@ -22,15 +22,11 @@ namespace CCL_Clay3DP.Models
     /// hollow.
     ///
     /// Infill pattern is hardcoded to alternating ±45-degree crosshatch
-    /// with line spacing equal to the bead diameter. Both choices were
+    /// with line spacing of 1.5 x the bead diameter. Both choices were
     /// fixed by the project owner as the structurally preferred default,
     /// so they are not exposed as user options. If a concentric-offset
     /// alternative is needed in the future, reintroduce a pattern enum
     /// here and a dropdown in the settings dialog.
-    ///
-    /// Slice 1 (this commit): settings + persistence only. The toolpath
-    /// pipeline does not yet read these values. Slices 2 and 3 wire in
-    /// contour generation and infill respectively.
     /// </summary>
     public class BaseSettings
     {
@@ -39,8 +35,7 @@ namespace CCL_Clay3DP.Models
         public bool EnableBase { get; set; } = false;
 
         // How many base layers to print before the part. Clamped 2..10 in
-        // the UI; the runtime should also clamp defensively when consuming
-        // imported settings files (Slice 2).
+        // the UI and again by BaseBuilder.
         public int LayerCount { get; set; } = 3;
     }
 }

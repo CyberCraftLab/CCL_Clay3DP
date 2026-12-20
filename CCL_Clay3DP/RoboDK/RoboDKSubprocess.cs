@@ -62,29 +62,15 @@ namespace CCL_Clay3DP.RoboDK
                 $"ccl_clay3dp_{runStamp}.log");
             Rhino.RhinoApp.WriteLine($"[CCL_Clay3DP] RoboDK log: {logPath}");
 
-            var proc = new Process
-            {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = pythonExe,
-                    Arguments = $"\"{scriptPath}\" > \"{logPath}\" 2>&1",
-                    UseShellExecute = true, // required for shell redirection
-                    CreateNoWindow = true,
-                    WindowStyle = ProcessWindowStyle.Hidden,
-                },
-            };
-
-            // Use cmd.exe to handle the redirection properly
-            proc.StartInfo = new ProcessStartInfo
+            // cmd.exe handles the output redirection.
+            var proc = Process.Start(new ProcessStartInfo
             {
                 FileName = "cmd.exe",
                 Arguments = $"/c \"\"{pythonExe}\" \"{scriptPath}\" > \"{logPath}\" 2>&1\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 WindowStyle = ProcessWindowStyle.Hidden,
-            };
-
-            proc.Start();
+            });
 
             // Wait briefly for the station to load, then return.
             // The Python script continues running in the background —
