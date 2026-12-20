@@ -39,6 +39,10 @@ namespace CCL_Clay3DP.Settings
             NullValueHandling = NullValueHandling.Ignore,
         };
 
+        /// <summary>Why the last <see cref="Load"/> had to fall back to the
+        /// default settings, for showing to the user; null when it didn't.</summary>
+        public static string LoadProblem { get; private set; }
+
         public static PipelineSettings Load()
         {
             // Migrate legacy settings on first load after rename
@@ -52,6 +56,7 @@ namespace CCL_Clay3DP.Settings
             // mapping depends on per-part perimeter — defaulting is the
             // honest behavior.
 
+            LoadProblem = null;
             if (!File.Exists(ConfigFile))
                 return new PipelineSettings();
 
@@ -59,18 +64,36 @@ namespace CCL_Clay3DP.Settings
             {
                 return LoadFrom(ConfigFile);
             }
-            catch
+            catch (Exception ex)
             {
+                // The file stays as it is; Save sets it aside.
+                LoadProblem =
+                    "Your saved settings could not be read, so the default " +
+                    $"settings are in use.\n\nFile: {ConfigFile}\n" +
+                    $"Reason: {ex.Message}\n\n" +
+                    "If you save the settings now, the old file is kept next " +
+                    "to the new one as settings.unreadable-<date>.json.";
                 return new PipelineSettings();
             }
         }
 
+        // Throws on IO errors, so the caller can tell the user that nothing
+        // was saved.
         public static void Save(PipelineSettings settings)
         {
             if (!Directory.Exists(ConfigDir))
                 Directory.CreateDirectory(ConfigDir);
 
+            // Never overwrite settings that could not be read: they may be
+            // fine (file briefly locked) or repairable by hand.
+            if (LoadProblem != null && File.Exists(ConfigFile))
+            {
+                File.Move(ConfigFile, Path.Combine(ConfigDir,
+                    $"settings.unreadable-{DateTime.Now:yyyyMMdd-HHmmss}.json"));
+            }
+
             SaveTo(settings, ConfigFile);
+            LoadProblem = null;
         }
 
         // Read settings from an arbitrary path. Throws on IO or parse
@@ -79,7 +102,7 @@ namespace CCL_Clay3DP.Settings
         {
             string json = File.ReadAllText(path);
             return JsonConvert.DeserializeObject<PipelineSettings>(json, JsonSettings)
-                   ?? new PipelineSettings();
+                ?? throw new InvalidDataException("The file contains no settings.");
         }
 
         // Write settings to an arbitrary path. Caller is responsible for

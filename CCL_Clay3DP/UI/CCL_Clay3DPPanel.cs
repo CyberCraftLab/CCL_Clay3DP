@@ -112,6 +112,8 @@ namespace CCL_Clay3DP.UI
         {
             _settings = SettingsManager.Load();
             BuildUI();
+            if (SettingsManager.LoadProblem != null)
+                SetStatus("Saved settings could not be read — using defaults. Open Settings for details.");
 
             // Debounced auto-rebuild on source-geometry transform.
             // Subscribe to the global Rhino event; the handler filters
@@ -433,6 +435,13 @@ namespace CCL_Clay3DP.UI
 
         private void OnSettingsClick(object sender, EventArgs e)
         {
+            if (SettingsManager.LoadProblem != null)
+            {
+                MessageBox.Show(SettingsManager.LoadProblem,
+                    "Saved settings could not be read",
+                    MessageBoxButtons.OK, MessageBoxType.Warning);
+            }
+
             var dialog = new SettingsDialog(_settings);
             // ShowModal() with no parent centers on the screen rather than
             // on the docked panel.

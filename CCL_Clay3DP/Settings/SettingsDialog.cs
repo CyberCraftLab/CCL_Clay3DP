@@ -376,7 +376,17 @@ namespace CCL_Clay3DP.Settings
             var okButton = new Button { Text = "OK" };
             okButton.Click += (s, e) =>
             {
-                SaveValues();
+                try
+                {
+                    SaveValues();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this,
+                        $"The settings were not saved:\n{ex.Message}",
+                        "Saving failed", MessageBoxType.Error);
+                    return;
+                }
                 Close(true);
             };
 
