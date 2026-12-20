@@ -117,7 +117,9 @@ namespace CCL_Clay3DP.Models
 
     public class HelixParameters
     {
-        public double LayerHeight { get; set; } = 4.0;
+        // Must not exceed the bead diameter (the slice is refused), so the
+        // default fits every clay preset; Porcelain's 2 mm is the thinnest.
+        public double LayerHeight { get; set; } = 2.0;
         // StartAngle is no longer exposed in the SettingsDialog (Issue #16
         // — was struck through as unused) but the spiral interpolator still
         // reads it, so the field stays here. Degrees, measured from +X
