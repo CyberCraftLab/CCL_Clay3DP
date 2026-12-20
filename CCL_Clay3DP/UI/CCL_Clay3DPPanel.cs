@@ -129,7 +129,7 @@ namespace CCL_Clay3DP.UI
                 : null;
             _unlocked = lockedReason == null;
             BuildUI();
-            _console.AddLine(lockedReason ?? "Ready — check the values above, then pick a part",
+            _console.AddLine(lockedReason ?? "Ready — pick a part to slice",
                 _unlocked ? CciConsole.LineKind.Normal : CciConsole.LineKind.Warn);
 
             // Debounced auto-rebuild on source-geometry transform.
@@ -1179,11 +1179,8 @@ namespace CCL_Clay3DP.UI
         }
 
         /// <summary>
-        /// One-shot informational warning: settings changed and the Rhino
-        /// toolpath was cleared, but RoboDK still holds the toolpath from
-        /// the previous Send. The user must Slice + Send again to refresh
-        /// it. Fires only when auto-rebuild can't propagate (Layer mode, or
-        /// when the geometry reference was lost).
+        /// The settings changed, but RoboDK still holds the program from the
+        /// previous Send; the user must send again to refresh it.
         /// </summary>
         private void WarnRoboDKStaleAfterSettingsChange()
         {

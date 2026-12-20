@@ -9,6 +9,15 @@ while the plugin is pre-release.
 
 ### Changed
 
+- **The panel is ready to use right away.** It no longer asks for Settings
+  every session, only on a fresh install, when the saved settings can't be
+  read, or when the layer height is larger than the bead. The steps also
+  show travel speed, base and bracing.
+- **Clay preset and Spiral / Layer changes in the panel are saved** and
+  re-slice the part, like a change in Settings. Switching preset asks first
+  if it would replace clay values you edited.
+- **The "RoboDK out of sync" message appears once per send**, not on every
+  settings change.
 - **Code cleanup, no change to toolpaths, frames or RoboDK output.** The
   panel is split up: document output moved to `Baking/`, build-volume
   pop-ups to `UI/BuildVolumeDialog.cs`, sampling helpers to `Core/`.
@@ -24,6 +33,8 @@ while the plugin is pre-release.
 - **Send to RoboDK refuses an outdated toolpath.** If the part, the
   slicing settings, the Spiral / Layer mode or the clay bead changed since
   the last slice, it asks for a new slice first.
+- **Settings can't change while a slice is running** or waiting for an
+  answer, and a second slice can't start.
 - **Unreadable settings are no longer overwritten.** If `settings.json` is
   damaged, the plugin says so, and saving keeps the old file as
   `settings.unreadable-<date>.json`. A failed save is reported.
