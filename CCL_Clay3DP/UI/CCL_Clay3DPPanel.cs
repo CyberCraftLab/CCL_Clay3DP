@@ -14,7 +14,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using Eto.Forms;
 using Eto.Drawing;
 using Rhino;
@@ -211,7 +210,7 @@ namespace CCL_Clay3DP.UI
 
         private Control BuildHeader()
         {
-            _logo = LoadLogoBitmap();
+            _logo = PluginIcon.LoadLogo();
             var logoView = new Drawable { Size = new Size(24, 24) };
             logoView.Paint += (s, e) =>
             {
@@ -430,18 +429,6 @@ namespace CCL_Clay3DP.UI
             // Cci controls read Enabled in Paint but don't auto-repaint on the
             // Enabled flag flipping — nudge them.
             foreach (var c in _gatedControls) c.Invalidate();
-        }
-
-        private static Eto.Drawing.Bitmap LoadLogoBitmap()
-        {
-            try
-            {
-                var asm = Assembly.GetExecutingAssembly();
-                using (var s = asm.GetManifestResourceStream("CCL_Clay3DP.CCLogo.png"))
-                    if (s != null) return new Eto.Drawing.Bitmap(s);
-            }
-            catch { /* fall through — header just shows the light disc */ }
-            return null;
         }
 
         private void OnSettingsClick(object sender, EventArgs e)

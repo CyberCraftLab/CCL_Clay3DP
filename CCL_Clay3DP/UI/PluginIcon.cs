@@ -23,8 +23,8 @@ using Rhino;
 namespace CCL_Clay3DP.UI
 {
     /// <summary>
-    /// Loads the CyberCraft logo (embedded as CCL_Clay3DP.CCLogo.png)
-    /// and returns it as a System.Drawing.Icon built from a proper ICO-format
+    /// Loads the CyberCraft logo (embedded as CCL_Clay3DP.CCLogo.png) for the
+    /// window headers, and for the panel tab returns it as a System.Drawing.Icon built from a proper ICO-format
     /// stream. This avoids the GetHicon() handle-lifecycle quirks that can
     /// prevent the panel tab image from rendering.
     /// </summary>
@@ -65,6 +65,21 @@ namespace CCL_Clay3DP.UI
             catch (Exception ex)
             {
                 RhinoApp.WriteLine($"CCL_Clay3DP: icon build failed: {ex.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>The logo for window headers, or null if it can't be read
+        /// (the header then shows without it).</summary>
+        public static Eto.Drawing.Bitmap LoadLogo()
+        {
+            try
+            {
+                using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName))
+                    return stream == null ? null : new Eto.Drawing.Bitmap(stream);
+            }
+            catch
+            {
                 return null;
             }
         }

@@ -66,7 +66,7 @@ namespace CCL_Clay3DP.Models
     // box at slice time so users can see whether their part fits, and
     // to center new geometry on the build plate.
     //
-    // Slice 3 model: sized as Width × Depth × Height, centered on the
+    // Sized as Width × Depth × Height, centered on the
     // world origin in XY (so the build plate's center is at world 0,0,0
     // and matches the auto-translate target). Z always starts at 0 (the
     // build plate). XMin/XMax/YMin/YMax are exposed as JsonIgnore'd
@@ -83,7 +83,7 @@ namespace CCL_Clay3DP.Models
         [JsonIgnore] public double YMin => -Depth / 2.0;
         [JsonIgnore] public double YMax =>  Depth / 2.0;
 
-        // Slice 3 — JSON migration from the pre-Slice-3 schema, which
+        // JSON migration from the schema before v1.2.0-alpha, which
         // wrote XMin/XMax/YMin/YMax instead of Width/Depth. Newtonsoft
         // captures unknown JSON fields here, then OnDeserialized rolls
         // them up into Width/Depth so the user's saved build volume
