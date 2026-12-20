@@ -23,7 +23,9 @@ namespace CCL_Clay3DP.Settings
 {
     public class SettingsDialog : Dialog<bool>
     {
-        private readonly PipelineSettings _settings;
+        // The dialog's own copy: Import and Export change it, but nothing
+        // reaches the panel unless the user clicks OK (which saves it).
+        private PipelineSettings _settings;
 
         // Clay fields. Presets supply per-clay defaults.
         private DropDown _presetDropDown;
@@ -79,7 +81,7 @@ namespace CCL_Clay3DP.Settings
 
         public SettingsDialog(PipelineSettings settings)
         {
-            _settings = settings;
+            _settings = SettingsManager.Copy(settings);
             Title = "CCL_Clay3DP Settings";
             // Landscape layout: three columns (Material+Volume / Tool+Toolpath / Robot).
             MinimumSize = new Size(1100, 520);
@@ -894,17 +896,7 @@ namespace CCL_Clay3DP.Settings
                 return;
             }
 
-            _settings.Clay = loaded.Clay;
-            _settings.Height = loaded.Height;
-            _settings.Helix = loaded.Helix;
-            _settings.Robot = loaded.Robot;
-            if (loaded.BuildVolume != null)
-                _settings.BuildVolume = loaded.BuildVolume;
-            // Pre-#10 settings files won't carry a Base block; keep
-            // whatever defaults the dialog already had so the user isn't
-            // dropped into a half-configured state.
-            if (loaded.Base != null)
-                _settings.Base = loaded.Base;
+            _settings = loaded;
             LoadValues();
         }
     }

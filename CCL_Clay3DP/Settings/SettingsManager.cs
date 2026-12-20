@@ -105,6 +105,11 @@ namespace CCL_Clay3DP.Settings
                 ?? throw new InvalidDataException("The file contains no settings.");
         }
 
+        /// <summary>An independent copy, so edits can be thrown away.</summary>
+        public static PipelineSettings Copy(PipelineSettings settings) =>
+            JsonConvert.DeserializeObject<PipelineSettings>(
+                JsonConvert.SerializeObject(settings, JsonSettings), JsonSettings);
+
         // Write settings to an arbitrary path. Caller is responsible for
         // ensuring the destination directory exists. Used by the Export
         // button in SettingsDialog; does not touch the global config.
