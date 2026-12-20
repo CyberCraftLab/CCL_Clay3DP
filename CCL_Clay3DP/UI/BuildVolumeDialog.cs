@@ -193,7 +193,7 @@ namespace CCL_Clay3DP.UI
         /// drop the parent argument — the OS-default placement on
         /// Windows centres it on screen for parentless calls.
         /// </summary>
-        private static void CenterOnActiveScreen(Window dlg)
+        internal static void CenterOnActiveScreen(Window dlg)
         {
             try
             {

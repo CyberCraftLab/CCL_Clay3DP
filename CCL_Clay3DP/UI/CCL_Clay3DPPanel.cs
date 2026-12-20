@@ -229,6 +229,8 @@ namespace CCL_Clay3DP.UI
 
         // ---- Workflow-rail builders -----------------------------------
 
+        private const int MinWidthForBadge = 370;
+
         private Control BuildHeader()
         {
             _logo = PluginIcon.LoadLogo();
@@ -265,13 +267,17 @@ namespace CCL_Clay3DP.UI
             var gear = new CciButton("Settings", CciButton.ButtonKind.Ghost) { Width = 84 };
             gear.Click += OnSettingsClick;
 
+            var badge = CciBadge.ForPluginVersion();
             var right = new StackLayout
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = CciTheme.Space2,
                 VerticalContentAlignment = VerticalAlignment.Center,
-                Items = { CciBadge.ForPluginVersion(), gear },
+                Items = { badge, gear },
             };
+            // The header is the widest row; without the badge the panel fits
+            // a narrow dock instead of scrolling sideways.
+            SizeChanged += (s, e) => badge.Visible = Width >= MinWidthForBadge;
 
             return new TableLayout
             {
@@ -926,7 +932,7 @@ namespace CCL_Clay3DP.UI
                 Rhino.UI.StatusBar.UpdateProgressMeter(100, true);
                 Rhino.UI.StatusBar.HideProgressMeter();
                 SetStatus(WithTranslationNote("Spiral slice complete"));
-                SetDetail(frames.Count, 0);
+                SetDetail(frames.Count);
             }
             catch (Exception ex)
             {
@@ -999,18 +1005,22 @@ namespace CCL_Clay3DP.UI
             return Transform.Translation(new Vector3d(dx, dy, dz));
         }
 
-        private void OnAnalyzeClick(object sender, EventArgs e)
+        private void OnAnalyzeClick(object sender, EventArgs e) => Analyze();
+
+        /// <summary>Bake the heatmap. Null when there is nothing to analyze or
+        /// it failed.</summary>
+        private HeatmapResult Analyze()
         {
             try
             {
                 if (_lastResult == null || _lastResult.Frames.Count == 0)
                 {
                     SetStatus("No slice data. Run Slice first.");
-                    return;
+                    return null;
                 }
 
                 var doc = RhinoDoc.ActiveDoc;
-                if (doc == null) return;
+                if (doc == null) return null;
 
                 // Parse channel from dropdown
                 AnalysisChannel channel;
@@ -1023,17 +1033,26 @@ namespace CCL_Clay3DP.UI
 
                 SetStatus($"Analyzing ({channel})...");
 
-                HeatmapDisplay.Show(doc, channel, _lastGeometry, _lastResult,
-                    _settings.Clay, _settings.Robot);
+                var found = HeatmapDisplay.Show(doc, channel, _lastGeometry, _lastResult,
+                    _settings.Clay, _settings.Robot, _settings.Height);
+                if (found == null)
+                {
+                    SetStatus("Analysis failed: the part could not be meshed");
+                    return null;
+                }
 
                 SetStatus($"Analysis ({channel}) complete");
-                SetDetail(_lastResult.Frames.Count, 0);
+                if (found.TooSteep > 0)
+                    _console.AddLine(found.DescribeTooSteep(_settings.Clay.MaxOverhangAngle),
+                        CciConsole.LineKind.Warn);
                 _node2.State = CciRailNode.NodeState.Done;
+                return found;
             }
             catch (Exception ex)
             {
                 SetStatus($"Analysis error: {ex.Message}");
                 RhinoApp.WriteLine($"[CCL_Clay3DP] Analysis failed: {ex}");
+                return null;
             }
         }
 
@@ -1085,6 +1104,23 @@ namespace CCL_Clay3DP.UI
             PerformSendToRoboDK();
         }
 
+        // Print order is skirt → base (if any) → part. Concatenate into one
+        // continuous frame stream so RoboDK traces it as a single curve: with
+        // ApproachRetractAll=0 in the template that gives one approach at the
+        // skirt's first point, then op-speed linear moves all the way to the
+        // part's last point (no Z lifts, no extruder toggles between blocks),
+        // then one retract. SkirtFrames and BaseFrames both carry YAxis=+Z so
+        // the build plate stays flat under them even when followCurveNormal is
+        // true for the part body.
+        private static List<Plane> FramesInPrintOrder(SpiralResult result)
+        {
+            var frames = new List<Plane>();
+            if (result.SkirtFrames != null) frames.AddRange(result.SkirtFrames);
+            if (result.BaseFrames != null) frames.AddRange(result.BaseFrames);
+            frames.AddRange(result.Frames);
+            return frames;
+        }
+
         private void PerformSendToRoboDK()
         {
             try
@@ -1104,24 +1140,7 @@ namespace CCL_Clay3DP.UI
                 bool followNormal = _settings.Helix.SpiralSlice
                     && _settings.Helix.SpiralFollowsCurveNormal;
 
-                // Print order is skirt → base (if any) → part. Concatenate
-                // into one continuous frame stream so RoboDK traces it as a
-                // single curve: with ApproachRetractAll=0 in the template
-                // that gives one approach at the skirt's first point, then
-                // op-speed linear moves all the way to the part's last
-                // point (no Z lifts, no extruder toggles between blocks),
-                // then one retract. SkirtFrames and BaseFrames both carry
-                // YAxis=+Z so the build plate stays flat under them even
-                // when followCurveNormal is true for the part body.
-                var combinedFrames = new List<Rhino.Geometry.Plane>(
-                    (_lastResult.SkirtFrames?.Count ?? 0)
-                    + (_lastResult.BaseFrames?.Count ?? 0)
-                    + _lastResult.Frames.Count);
-                if (_lastResult.SkirtFrames != null)
-                    combinedFrames.AddRange(_lastResult.SkirtFrames);
-                if (_lastResult.BaseFrames != null)
-                    combinedFrames.AddRange(_lastResult.BaseFrames);
-                combinedFrames.AddRange(_lastResult.Frames);
+                var combinedFrames = FramesInPrintOrder(_lastResult);
 
                 string jsonPath = RoboDK.FrameSerializer.SerializeToFile(
                     combinedFrames, _settings.Robot,
@@ -1441,7 +1460,14 @@ namespace CCL_Clay3DP.UI
                 return;
             }
 
-            OnAnalyzeClick(sender, e);
+            var summary = PrintSummary.Create(
+                _lastGeometry, _lastResult, FramesInPrintOrder(_lastResult),
+                Analyze(), _settings);
+            if (!PrintSummaryDialog.ConfirmSend(summary, _settings.Robot))
+            {
+                SetStatus("Not sent — use Send to RoboDK when you are ready");
+                return;
+            }
             OnSendToRoboDKClick(sender, e);
         }
 
@@ -1552,9 +1578,9 @@ namespace CCL_Clay3DP.UI
             return string.IsNullOrEmpty(note) ? baseMsg : $"{baseMsg} — {note}";
         }
 
-        private void SetDetail(int frames, int issues)
+        private void SetDetail(int frames)
         {
-            _console?.AddLine($"frames {frames}  ·  issues {issues}", CciConsole.LineKind.Success);
+            _console?.AddLine($"frames {frames}", CciConsole.LineKind.Success);
         }
     }
 }

@@ -138,6 +138,7 @@ CCL_Clay3DP/
 ├─ UI/
 │  ├─ CCL_Clay3DPPanel.cs       Dockable panel: layout and workflow
 │  ├─ BuildVolumeDialog.cs      Build-volume pop-ups
+│  ├─ PrintSummaryDialog.cs     Run all: summary before sending
 │  ├─ CciTheme.cs, Controls/    Look and custom-drawn controls
 │  └─ PluginIcon.cs             CC logo as tab icon and header image
 ├─ Settings/
@@ -159,6 +160,7 @@ CCL_Clay3DP/
 ├─ Zigzag/ZigzagGenerator.cs    Outer Wall Bracing: triangle or cosine wave
 ├─ Analysis/
 │  ├─ HeatmapDisplay.cs         Vertex-colored mesh overlay in viewport
+│  ├─ PrintSummary.cs           Size, layers, print time, warnings
 │  ├─ AnalysisChannel.cs        Clay / Robot / Combined
 │  └─ BuildVolumeCheck.cs       Does the part / toolpath fit the cell?
 ├─ Baking/
@@ -340,7 +342,10 @@ Rhino via `_PlugInManager → Install…`.
    under `BasePlate02`, binds it to `3DP_Template`, regenerates the
    program. All speeds, spindle, and reference frame come from the
    plugin settings. RoboDK only opens / re-sends when this button (or
-   **Run all**) is clicked — never automatically.
+   **Run all**) is clicked — never automatically. **Run all** picks a
+   part, slices and analyzes it, then shows a summary (size, layers,
+   estimated print time, warnings); it only sends when you click
+   **Send to RoboDK** there.
 
 Progress and results are logged in the panel's status console and
 echoed to the Rhino command line.

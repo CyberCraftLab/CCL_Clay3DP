@@ -24,6 +24,20 @@ using CCL_Clay3DP.Models;
 
 namespace CCL_Clay3DP.Analysis
 {
+    /// <summary>What the heatmap found.</summary>
+    public class HeatmapResult
+    {
+        /// <summary>Share (0-1) of the printed surface steeper than the
+        /// clay's max overhang.</summary>
+        public double TooSteep { get; set; }
+
+        public string DescribeTooSteep(double maxOverhangDeg)
+        {
+            string share = TooSteep < 0.01 ? "Less than 1%" : $"{TooSteep * 100:0}%";
+            return $"{share} of the surface is steeper than {maxOverhangDeg:0.#}°.";
+        }
+    }
+
     /// <summary>Printability heatmap baked onto the sliced geometry.</summary>
     public static class HeatmapDisplay
     {
@@ -37,19 +51,21 @@ namespace CCL_Clay3DP.Analysis
         ///   Clay     - overhang of the surface itself at each vertex.
         ///   Robot    - wrist velocity at the toolpath point nearest the vertex.
         ///   Combined - the worse of the two.
+        /// Returns null when the geometry can't be meshed.
         /// </summary>
-        public static void Show(
+        public static HeatmapResult Show(
             RhinoDoc doc,
             AnalysisChannel channel,
             GeometrySelection geometry,
             SpiralResult toolpath,
             ClayMaterialSettings clay,
-            RobotSettings robot)
+            RobotSettings robot,
+            HeightParameters height)
         {
             GeneratedLayers.ClearObjects(doc, GeneratedLayers.Heatmap);
 
             Mesh mesh = CreateMesh(geometry);
-            if (mesh == null) return;
+            if (mesh == null) return null;
 
             mesh.Normals.ComputeNormals();
             mesh.VertexColors.Clear();
@@ -73,6 +89,41 @@ namespace CCL_Clay3DP.Analysis
             };
             doc.Objects.AddMesh(mesh, attrs);
             doc.Views.Redraw();
+
+            return new HeatmapResult
+            {
+                TooSteep = ShareTooSteep(mesh, clay.MaxOverhangAngle, height),
+            };
+        }
+
+        // Surface at the very bottom and top is left out: the bottom lies on
+        // the plate, and a closed top is not printed.
+        private static double ShareTooSteep(
+            Mesh mesh, double maxOverhangDeg, HeightParameters height)
+        {
+            const double tolerance = 0.01;
+            var box = mesh.GetBoundingBox(true);
+            double bottom = box.Min.Z + height.HeightOffsetBottom + tolerance;
+            double top = box.Max.Z - height.HeightOffsetTop - tolerance;
+
+            double total = 0, steep = 0;
+            foreach (var face in mesh.Faces)
+            {
+                Point3d a = mesh.Vertices[face.A], b = mesh.Vertices[face.B],
+                        c = mesh.Vertices[face.C], d = mesh.Vertices[face.D];
+                if (Math.Max(Math.Max(a.Z, b.Z), Math.Max(c.Z, d.Z)) < bottom) continue;
+                if (Math.Min(Math.Min(a.Z, b.Z), Math.Min(c.Z, d.Z)) > top) continue;
+
+                // Works for triangles too, where D repeats C.
+                var normal = Vector3d.CrossProduct(c - a, d - b);
+                double area = normal.Length / 2;
+                if (!normal.Unitize()) continue;
+                total += area;
+                // 1 degree of margin: flat mesh facets are off by about that
+                // much on curved walls close to the limit.
+                if (OverhangDegrees(normal) > maxOverhangDeg + 1) steep += area;
+            }
+            return total > 0 ? steep / total : 0;
         }
 
         private static Mesh CreateMesh(GeometrySelection geometry)
@@ -124,13 +175,7 @@ namespace CCL_Clay3DP.Analysis
             if (!normal.Unitize())
                 return 1.0;
 
-            // Angle between normal and horizontal plane = how far from vertical the surface is.
-            // |normal.Z| = cos(angle from vertical) = sin(angle from horizontal)
-            // A perfectly vertical wall has normal.Z = 0 → overhang = 0°
-            // A horizontal surface has |normal.Z| = 1 → overhang = 90°
-            double overhangDeg = Math.Abs(Math.Asin(
-                Math.Max(-1, Math.Min(1, normal.Z)))) * 180.0 / Math.PI;
-
+            double overhangDeg = OverhangDegrees(normal);
             if (overhangDeg <= 0)
                 return 1.0;
             if (overhangDeg >= maxOverhangDeg * 1.5)
@@ -138,6 +183,13 @@ namespace CCL_Clay3DP.Analysis
 
             return Math.Max(0, 1.0 - overhangDeg / (maxOverhangDeg * 1.5));
         }
+
+        // Angle between normal and horizontal plane = how far from vertical the surface is.
+        // |normal.Z| = cos(angle from vertical) = sin(angle from horizontal)
+        // A perfectly vertical wall has normal.Z = 0 → overhang = 0°
+        // A horizontal surface has |normal.Z| = 1 → overhang = 90°
+        private static double OverhangDegrees(Vector3d unitNormal) =>
+            Math.Abs(Math.Asin(Math.Max(-1, Math.Min(1, unitNormal.Z)))) * 180.0 / Math.PI;
 
         private static double ScoreWristVelocity(List<Plane> frames,
             List<Point3d> points, int i, double feedRate, double maxAngVel)

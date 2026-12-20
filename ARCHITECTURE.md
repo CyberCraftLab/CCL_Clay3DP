@@ -17,6 +17,7 @@ CCL_Clay3DP/
 ├── UI/
 │   ├── CCL_Clay3DPPanel.cs        # The dockable panel — layout + the workflow handlers (RunPipeline etc.)
 │   ├── BuildVolumeDialog.cs       # Build-volume pop-ups + CenterOnActiveScreen for every popup
+│   ├── PrintSummaryDialog.cs      # Run all's last step: summary, then Send or Close
 │   ├── CciTheme.cs                # CCI design tokens: colours, fonts (cached), spacing, hairline pens
 │   ├── PluginIcon.cs              # Embedded CyberCraft logo: panel/tab icon + header image
 │   └── Controls/                  # Custom-drawn Eto Drawables (no stock controls in the panel)
@@ -53,7 +54,8 @@ CCL_Clay3DP/
 │   └── SpiralResult.cs            # The cached output of one slice (both modes)
 ├── Analysis/
 │   ├── AnalysisChannel.cs         # Clay / Robot / Combined
-│   ├── HeatmapDisplay.cs          # Scores mesh vertices (overhang, wrist velocity) and colours the mesh
+│   ├── HeatmapDisplay.cs          # Scores mesh vertices (overhang, wrist velocity), colours the mesh, reports the share that is too steep
+│   ├── PrintSummary.cs            # Size, layers, toolpath length, print time and warnings for Run all
 │   └── BuildVolumeCheck.cs        # Slice 2d — bbox vs build volume overflow detection
 ├── Baking/                         # Everything that writes to the Rhino document
 │   ├── GeneratedLayers.cs         # The `3DP::` layer names; create, find, clear
@@ -149,7 +151,8 @@ flowchart TD
     OnSendToRoboDKClick --> SendPipeline[Send pipeline<br/>see section 4]
     OnRunAllClick -->|chains| OnSliceClick
     OnRunAllClick -->|only if the picked part was sliced| OnAnalyzeClick
-    OnRunAllClick -->|then| OnSendToRoboDKClick
+    OnRunAllClick -->|then| PrintSummaryDialog
+    PrintSummaryDialog -->|user clicks Send| OnSendToRoboDKClick
 
     OnPreviewClayModelClick --> PreviewBuild[Build mesh tube around toolpath<br/>at bead diameter]
 ```
@@ -158,7 +161,7 @@ flowchart TD
 
 - `_unlocked` — true from the start when the saved settings are usable. With no saved settings, unreadable ones, or a layer height above the bead, the 01/02/03 buttons, analysis channel, Run all, Preview clay, preset chips and mode switch stay disabled until Settings is saved. `ApplyLockState` also drives the rail nodes: all **Locked** (dimmed) while locked; otherwise 01 **Active**, 02/03 **Idle**. A successful slice / analysis / send marks its node **Done** (and a slice activates 02). Cci controls don't repaint on their own when `Enabled` flips, so `ApplyLockState` invalidates them.
 - `_slicing` — while a slice runs or waits for an answer in the command line, Settings, the chips, the mode switch and a second slice are refused (`RefuseWhileSlicing`). A geometry-change rebuild waits until it is done.
-- `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d). When true, Send shows a "robot would crash" popup and refuses to run. RunAll stops before Analyze + Send.
+- `_lastSliceOutOfBounds` — set by post-slice build-volume check (Slice 2d). When true, Send shows a "robot would crash" popup and refuses to run. RunAll stops before Analyze, the summary and Send.
 - **Outdated toolpath** — Send refuses when `_partChangedSinceSlice` is set or `SlicingSettingsKey(_settings)` differs from `_lastSliceSettingsKey`. Speeds and nozzle are not part of the key; they are applied when sending.
 - **Layer height ≤ bead diameter** (Slice 5a) — checked at the top of RunPipeline (and again at the top of OnPreviewClayModelClick). Layer height larger than bead diameter is physically impossible (clay can't span a vertical gap larger than itself); rejected with an explanatory popup before any state changes.
 - **Outer Wall Bracing requires ruled geometry** — checked inside RunPipeline. Layer mode + bracing on free-form geometry is rejected before any state changes.
