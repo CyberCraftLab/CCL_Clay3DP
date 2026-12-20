@@ -68,6 +68,19 @@ namespace CCL_Clay3DP.RhinoTests
                     s.Helix.DirectionCCW = false;
                 },
             };
+            // Rounding puts its lowest point a hair below the build plate.
+            yield return new Case
+            {
+                Part = "vase", Name = "spiral, base, shrinkage, clockwise",
+                Change = s =>
+                {
+                    s.Base.EnableBase = true;
+                    s.Base.LayerCount = 3;
+                    s.Clay.EnableShrinkageCompensation = true;
+                    s.Clay.ShrinkagePercent = 12;
+                    s.Helix.DirectionCCW = false;
+                },
+            };
             yield return new Case
             {
                 Part = "sphere mesh", Name = "spiral, base",

@@ -100,645 +100,6 @@ layer Spiral Points: 222 objects
 layer Spiral Points points: 222 sum 59.6700 0.0000 2455.0985 ordered 15.2688 79.2872 822.4568 length 2197.6992
 layer Spiral Toolpath: 1 objects
 layer Spiral Toolpath curves: 222 sum 59.6700 0.0000 2455.0985 ordered 44.6700 -79.2872 1643.7006 length 2197.6992
-[box: spiral, start angle, height offsets, dense frames]
-layers: 13
-toolpath points: 1250 sum 78.5231 49.0770 18774.0566 ordered 457.9068 -362.8067 11898.4594 length 3117.9400
-frames: 1250 sum 78.5231 49.0770 18774.0566 ordered 457.9068 -362.8067 11898.4594 length 3117.9400
-frames directions: 2500 sum 1.0002 -0.9926 1259.9106 ordered 16.8474 9.9097 630.4537 length 3532.2102
-skirt frames: 152 sum 0.0000 0.0000 457.5200 ordered -852.5000 900.0000 230.2650 length 377.5000
-skirt frames directions: 304 sum 0.0000 0.0000 152.0000 ordered -22.0000 -16.0000 76.5000 length 428.5067
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 65 sum -520.0000 -325.0000 975.6500 ordered -280.0000 -155.0000 635.3300 length 3404.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 4080 4800 0
-analysis Robot: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 0 8000 0
-analysis Both: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 4080 4800 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 1402
-sent positions: 1402 sum 78.5231 49.0770 19231.5766 ordered 324.3502 -220.5768 12668.8524 length 3609.1556
-sent directions: 1402 sum 0.0000 0.0000 1402.0000 ordered 0.0000 0.0000 701.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 5 sum -55.0000 -40.0000 15.0500 ordered -55.0000 -8.0000 9.0300 length 380.0000
-layer Spiral Points: 1250 objects
-layer Spiral Points points: 1250 sum 78.5231 49.0770 18774.0566 ordered -379.3208 411.9229 6890.6164 length 3117.9400
-layer Spiral Toolpath: 1 objects
-layer Spiral Toolpath curves: 1250 sum 78.5231 49.0770 18774.0566 ordered 457.9068 -362.8067 11898.4594 length 3117.9400
-[L-shape: layer, wave bracing, flipped]
-layers: 20
-toolpath points: 2620 sum -21763.1449 -21815.7060 65526.2000 ordered -10995.3681 -10483.2381 41487.1050 length 17159.5926
-frames: 2620 sum -21763.1449 -21815.7060 65526.2000 ordered -10995.3681 -10483.2381 41487.1050 length 17159.5926
-frames directions: 5240 sum -0.6569 1.4476 0.0000 ordered 10.7888 11.6900 0.0000 length 7434.5442
-skirt frames: 46 sum -300.0000 -300.0000 0.0000 ordered 206.7391 -455.7609 0.0000 length 450.0000
-skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered -5.3478 -4.8478 23.5000 length 128.6934
-base frames: 264 sum -2358.2838 -2301.4555 528.0000 ordered -1214.1148 -1033.3279 382.3333 length 4826.5679
-base frames directions: 528 sum -13.4341 34.9134 264.0000 ordered -8.1402 18.8755 132.5000 length 745.2905
-contours: 160 sum 1200.0000 -828.5714 4001.6000 ordered 611.2500 -401.8750 2545.3050 length 6838.0000
-base contours: 21 sum -225.0000 -180.0000 42.0000 ordered -83.5714 -124.2857 31.3333 length 1024.0000
-infill: 162 sum -1458.2838 -1401.4555 324.0000 ordered -907.8273 -408.8247 235.0000 length 3603.0468
-analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
-analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 3060 400 0
-analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 3060 400 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 2930
-sent positions: 2930 sum -24421.4287 -24417.1615 66054.2000 ordered -12277.7941 -11818.6291 44073.2290 length 22554.1185
-sent directions: 2930 sum 0.0000 0.0000 2930.0000 ordered 0.0000 0.0000 1465.5000 length 0.0000
-layer Base Contour: 3 objects
-layer Base Contour curves: 21 sum -225.0000 -180.0000 42.0000 ordered -83.5714 -124.2857 12.6667 length 1024.0000
-layer Base Infill: 11 objects
-layer Base Infill curves: 162 sum -1458.2838 -1401.4555 324.0000 ordered -1098.7048 -517.7604 91.0000 length 3714.2586
-layer Bracing Toolpath: 20 objects
-layer Bracing Toolpath curves: 14420 sum -126340.1324 -127046.9310 360644.2000 ordered -64266.1917 -59623.4779 132388.1050 length 19240.2118
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Outer Toolpath: 20 objects
-layer Outer Toolpath curves: 160 sum 1200.0000 -828.5714 4001.6000 ordered 611.2500 -401.8750 1481.3050 length 6838.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 7 sum -60.0000 -45.0000 0.0000 ordered 8.5714 -64.2857 0.0000 length 460.0000
-[cylinder: layer]
-layers: 30
-toolpath points: 780 sum 1041.2397 -17.2784 22627.8000 ordered 518.7295 -162.7922 15224.0717 length 7550.0952
-frames: 780 sum 1041.2397 -17.2784 22627.8000 ordered 518.7295 -162.7922 15224.0717 length 7550.0952
-frames directions: 1560 sum -25.1425 25.9910 0.0000 ordered -8.5478 16.9037 0.0000 length 2063.8638
-skirt frames: 35 sum 0.0000 0.0000 0.3500 ordered -27.5000 -305.5500 0.1800 length 335.2510
-skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 5279.3550 length 9658.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
-analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 44115 1400 0
-analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45135 600 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 815
-sent positions: 815 sum 1041.2397 -17.2784 22628.1500 ordered 539.9876 -169.6649 15542.0309 length 7902.5425
-sent directions: 815 sum 0.0000 0.0000 815.0000 ordered 0.0000 0.0000 408.0000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Clay Model: 3953 objects
-layer Clay Model meshes: 3953 meshes 211850 vertices 235692 faces sum 2508.4507 -62.2736 5876358.4264
-layer Outer Toolpath: 30 objects
-layer Outer Toolpath curves: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 2582.3550 length 9658.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 9 sum 55.0000 0.0000 0.0900 ordered 30.5556 -73.3333 0.0500 length 440.0000
-[sphere mesh: spiral]
-layers: 30
-toolpath points: 440 sum 7.9224 -12.5882 13081.2750 ordered 10.0245 -11.7459 8440.1660 length 4344.5506
-frames: 440 sum 7.9224 -12.5882 13081.2750 ordered 10.0245 -11.7459 8440.1660 length 4344.5506
-frames directions: 880 sum 0.0508 3.3531 380.5025 ordered 0.5218 2.3036 191.8996 length 1241.0569
-skirt frames: 10 sum 0.0000 0.0000 0.1000 ordered -11.1928 21.9671 0.0550 length 84.7539
-skirt frames directions: 20 sum 0.0000 0.0000 10.0000 ordered -1.3796 -0.8454 5.5000 length 26.8701
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 2390 sum -138.5813 -366.6698 70493.9000 ordered -162.6844 -93.6658 47011.6119 length 4800.5770
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 269790 58880 0
-analysis Robot: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 261375 27400 0
-analysis Both: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 296310 0 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 450
-sent positions: 450 sum 7.9224 -12.5882 13081.3750 ordered 9.7290 -11.2764 8543.3030 length 4444.7302
-sent directions: 450 sum 0.0000 0.0000 450.0000 ordered 0.0000 0.0000 225.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 41 sum -10.7743 -10.7743 0.4100 ordered -72.2994 61.2623 0.2100 length 95.6397
-layer Spiral Points: 440 objects
-layer Spiral Points points: 440 sum 7.9224 -12.5882 13081.2750 ordered -2.0840 -0.8710 4670.8391 length 4344.5506
-layer Spiral Toolpath: 1 objects
-layer Spiral Toolpath curves: 440 sum 7.9224 -12.5882 13081.2750 ordered 10.0245 -11.7459 8440.1660 length 4344.5506
-[box mesh: layer]
-layers: 12
-toolpath points: 240 sum 0.0000 0.0000 2642.4000 ordered 32.5125 -72.5000 1803.3717 length 2391.4974
-frames: 240 sum 0.0000 0.0000 2642.4000 ordered 32.5125 -72.5000 1803.3717 length 2391.4974
-frames directions: 480 sum 0.5152 -0.4751 0.0000 ordered 2.2099 4.6923 0.0000 length 616.5784
-skirt frames: 32 sum 0.0000 0.0000 0.3200 ordered 135.0000 -175.0000 0.1650 length 310.0000
-skirt frames directions: 64 sum 0.0000 0.0000 32.0000 ordered 4.5000 3.5000 16.5000 length 89.0955
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 420 sum 360.0000 190.0500 4624.2000 ordered 255.7763 -9.5773 3151.7717 length 2455.3238
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 150 vertices 96 faces sum 0.0000 0.0000 1800.0000 colors 12750 20000 0
-analysis Robot: 1 meshes 150 vertices 96 faces sum 0.0000 0.0000 1800.0000 colors 13005 19800 0
-analysis Both: 1 meshes 150 vertices 96 faces sum 0.0000 0.0000 1800.0000 colors 22695 12200 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 272
-sent positions: 272 sum 0.0000 0.0000 2642.7200 ordered 44.5699 -84.5588 1902.1003 length 2717.3088
-sent directions: 272 sum 0.0000 0.0000 272.0000 ordered 0.0000 0.0000 136.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Clay Model: 425 objects
-layer Clay Model meshes: 425 meshes 22248 vertices 24720 faces sum 0.0000 0.0000 242574.4825
-layer Outer Toolpath: 12 objects
-layer Outer Toolpath curves: 420 sum 360.0000 190.0500 4624.2000 ordered 255.7763 1.7991 1483.4383 length 2455.3238
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 5 sum 45.0000 35.0000 0.0500 ordered 45.0000 7.0000 0.0300 length 320.0000
-[cylinder: spiral, 0.4 mm layers, follows the surface]
-layers: 150
-toolpath points: 3746 sum 54.7219 -1.1605 111679.2179 ordered 34.7266 -160.3221 74466.4402 length 37347.3779
-frames: 3746 sum 54.7219 -1.1605 111679.2179 ordered 34.7266 -160.3221 74466.4402 length 37347.3779
-frames directions: 7492 sum 0.0291 1.3653 3752.0201 ordered 4.0002 0.8660 1876.5101 length 10593.7414
-skirt frames: 35 sum 0.0000 0.0000 0.3500 ordered -27.5000 -305.5500 0.1800 length 335.2510
-skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 1350 sum 6000.0000 0.0000 40243.5000 ordered 3002.2222 -53.3333 26886.3550 length 48059.6000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
-analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 44370 1200 0
-analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45135 600 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 0.4
-sent point_count: 3781
-sent positions: 3781 sum 54.7219 -1.1605 111679.5679 ordered 34.6571 -161.6772 74810.9135 length 37699.8252
-sent directions: 3781 sum 0.0000 -0.0022 3780.9952 ordered -0.0064 -0.0014 1890.9976 length 1.5034
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 9 sum 55.0000 0.0000 0.0900 ordered 30.5556 -73.3333 0.0500 length 440.0000
-layer Spiral Points: 3746 objects
-layer Spiral Points points: 3746 sum 54.7219 -1.1605 111679.2179 ordered 20.0099 159.1613 37242.5905 length 37347.3779
-layer Spiral Toolpath: 1 objects
-layer Spiral Toolpath curves: 3746 sum 54.7219 -1.1605 111679.2179 ordered 34.7266 -160.3221 74466.4402 length 37347.3779
-[cylinder: layer, zigzag bracing]
-layers: 30
-toolpath points: 3390 sum 1367.3585 -26.3998 98343.9000 ordered 660.7911 -410.9237 66117.6217 length 18225.0112
-frames: 3390 sum 1367.3585 -26.3998 98343.9000 ordered 660.7911 -410.9237 66117.6217 length 18225.0112
-frames directions: 6780 sum -11.2529 6.9146 0.0000 ordered 4.4269 12.3294 0.0000 length 8868.1603
-skirt frames: 35 sum 0.0000 0.0000 0.3500 ordered -27.5000 -305.5500 0.1800 length 335.2510
-skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 5279.3550 length 9658.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
-analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45135 600 0
-analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45390 400 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 3425
-sent positions: 3425 sum 1367.3585 -26.3998 98344.2500 ordered 667.7305 -410.1167 66446.9431 length 18577.4584
-sent directions: 3425 sum 0.0000 0.0000 3425.0000 ordered 0.0000 0.0000 1713.0000 length 0.0000
-layer Bracing Toolpath: 30 objects
-layer Bracing Toolpath curves: 3630 sum 1132.5000 0.0000 105306.3000 ordered 566.4060 -648.5271 34537.8217 length 26063.2863
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Outer Toolpath: 30 objects
-layer Outer Toolpath curves: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 2582.3550 length 9658.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 9 sum 55.0000 0.0000 0.0900 ordered 30.5556 -73.3333 0.0500 length 440.0000
-[box: spiral]
-layers: 16
-toolpath points: 392 sum 79.5385 -0.0577 5898.7465 ordered 59.5397 -129.4021 3941.8493 length 3724.4297
-frames: 392 sum 79.5385 -0.0577 5898.7465 ordered 59.5397 -129.4021 3941.8493 length 3724.4297
-frames directions: 784 sum 0.0000 1.9845 395.3086 ordered 3.9463 1.4858 198.1539 length 1106.8945
-skirt frames: 38 sum 0.0000 0.0000 0.3800 ordered -192.5000 240.0000 0.1950 length 370.0000
-skirt frames directions: 76 sum 0.0000 0.0000 38.0000 ordered -5.5000 -4.0000 19.5000 length 106.0660
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 80 sum -640.0000 -400.0000 1200.8000 ordered -340.0000 -192.5000 820.4050 length 4190.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 4080 4800 0
-analysis Robot: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 3060 5600 0
-analysis Both: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 6120 3200 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 430
-sent positions: 430 sum 79.5385 -0.0577 5899.1265 ordered 44.2954 -96.7623 4114.8017 length 4194.0539
-sent directions: 430 sum 0.0000 0.0000 430.0000 ordered 0.0000 0.0000 215.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Clay Model: 398 objects
-layer Clay Model meshes: 398 meshes 21386 vertices 23772 faces sum 4375.0780 -3.1152 318564.4904
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 5 sum -55.0000 -40.0000 0.0500 ordered -55.0000 -8.0000 0.0300 length 380.0000
-layer Spiral Points: 392 objects
-layer Spiral Points points: 392 sum 79.5385 -0.0577 5898.7465 ordered 20.2017 129.3442 1971.9450 length 3724.4297
-layer Spiral Toolpath: 1 objects
-layer Spiral Toolpath curves: 392 sum 79.5385 -0.0577 5898.7465 ordered 59.5397 -129.4021 3941.8493 length 3724.4297
-[sphere mesh: layer]
-layers: 30
-toolpath points: 456 sum -66.5514 -173.1202 13654.5600 ordered -28.3022 -37.8761 8810.5350 length 4652.0681
-frames: 456 sum -66.5514 -173.1202 13654.5600 ordered -28.3022 -37.8761 8810.5350 length 4652.0681
-frames directions: 912 sum -0.0645 -7.8265 0.0000 ordered -2.6306 -5.1075 0.0000 length 1147.0958
-skirt frames: 10 sum 0.0000 0.0000 0.1000 ordered -11.1928 21.9671 0.0550 length 84.7539
-skirt frames directions: 20 sum 0.0000 0.0000 10.0000 ordered -1.3796 -0.8454 5.5000 length 26.8701
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 2390 sum -138.5813 -366.6698 70493.9000 ordered -162.6844 -93.6658 47011.6119 length 4800.5770
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 269790 58880 0
-analysis Robot: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 258486 32742 0
-analysis Both: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 296259 1867 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 466
-sent positions: 466 sum -66.5514 -173.1202 13654.6600 ordered -29.3632 -40.3069 8914.4852 length 4751.9053
-sent directions: 466 sum 0.0000 0.0000 466.0000 ordered 0.0000 0.0000 233.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Clay Model: 2431 objects
-layer Clay Model meshes: 2431 meshes 129600 vertices 144000 faces sum -684.4356 1100.0278 3759695.9530
-layer Outer Toolpath: 30 objects
-layer Outer Toolpath curves: 2390 sum -138.5813 -366.6698 70493.9000 ordered -291.1349 -177.9791 23511.7835 length 4800.5770
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 41 sum -10.7743 -10.7743 0.4100 ordered -72.2994 61.2623 0.2100 length 95.6397
-[vase: spiral, shrinkage, clockwise]
-layers: 31
-toolpath points: 1058 sum 839.4889 -28.8442 31374.6925 ordered 1025.9537 182.3273 20936.1415 length 10297.3578
-frames: 1058 sum 839.4889 -28.8442 31374.6925 ordered 1025.9537 182.3273 20936.1415 length 10297.3578
-frames directions: 2116 sum 53.7357 -6.1022 1028.6684 ordered 30.9087 -3.0640 514.5530 length 2980.7066
-skirt frames: 42 sum -108.7290 0.0001 0.4200 ordered -87.6671 389.4790 0.2150 length 391.4007
-skirt frames directions: 84 sum 0.0001 -0.0001 42.0000 ordered 6.4314 0.5030 21.5000 length 117.3797
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 2511 sum 5880.6297 797.1072 75355.1100 ordered 4052.7437 1010.8825 50652.5600 length 11467.9734
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 622849 498729 0
-analysis Robot: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 796805 40895 0
-analysis Both: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 821653 33183 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 1100
-sent positions: 1100 sum 730.7599 -28.8441 31375.1125 ordered 1015.4869 189.1354 21334.7126 length 10704.6138
-sent directions: 1100 sum 0.0000 0.0000 1100.0000 ordered 0.0000 0.0000 550.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 145 sum -178.7729 -2.3617 1.4500 ordered -34.6836 1269.8991 0.7300 length 416.1667
-layer Spiral Points: 1058 objects
-layer Spiral Points points: 1058 sum 839.4889 -28.8442 31374.6925 ordered -185.6714 -211.1988 10468.2058 length 10297.3578
-layer Spiral Toolpath: 1 objects
-layer Spiral Toolpath curves: 1058 sum 839.4889 -28.8442 31374.6925 ordered 1025.9537 182.3273 20936.1415 length 10297.3578
-[L-shape: layer, zigzag bracing]
-layers: 20
-toolpath points: 2480 sum -21652.2542 -23274.3317 47144.8000 ordered -10974.1985 -11382.2064 31827.9050 length 16013.3714
-frames: 2480 sum -21652.2542 -23274.3317 47144.8000 ordered -10974.1985 -11382.2064 31827.9050 length 16013.3714
-frames directions: 4960 sum 72.6352 26.6350 0.0000 ordered 47.0239 23.4622 0.0000 length 6673.3686
-skirt frames: 46 sum -300.0000 -300.0000 0.4600 ordered -226.1180 219.2391 0.2350 length 432.8571
-skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered 6.6522 0.1522 23.5000 length 128.6934
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 160 sum 1200.0000 -828.5714 3041.6000 ordered 611.2500 -401.8750 2062.3050 length 6838.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
-analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 2550 800 0
-analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 2550 800 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 2526
-sent positions: 2526 sum -21952.2542 -23574.3317 47145.2600 ordered -11172.7702 -11594.7768 32106.8393 length 16464.2563
-sent directions: 2526 sum 0.0000 0.0000 2526.0000 ordered 0.0000 0.0000 1263.5000 length 0.0000
-layer Bracing Toolpath: 20 objects
-layer Bracing Toolpath curves: 2400 sum -19879.2857 -22139.2857 45624.0000 ordered -10133.3369 -10653.5625 14841.5050 length 18032.8674
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Outer Toolpath: 20 objects
-layer Outer Toolpath curves: 160 sum 1200.0000 -828.5714 3041.6000 ordered 611.2500 -401.8750 998.3050 length 6838.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 8 sum 120.0000 -11.4286 0.0800 ordered 82.5000 23.5714 0.0450 length 460.0000
-[cylinder: layer, zigzag bracing, flipped]
-layers: 30
-toolpath points: 3450 sum 1365.0640 28.4456 100084.5000 ordered 658.1444 -518.7933 67287.5883 length 20034.4309
-frames: 3450 sum 1365.0640 28.4456 100084.5000 ordered 658.1444 -518.7933 67287.5883 length 20034.4309
-frames directions: 6900 sum -6.4946 8.4237 0.0000 ordered 8.0827 14.2520 0.0000 length 9173.5843
-skirt frames: 35 sum 0.0000 0.0000 0.3500 ordered -27.5000 -305.5500 0.1800 length 335.2510
-skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 5279.3550 length 9658.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
-analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 37410 7488 0
-analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 41265 4134 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 3485
-sent positions: 3485 sum 1365.0640 28.4456 100084.8500 ordered 664.9679 -516.3660 67616.9709 length 20386.8782
-sent directions: 3485 sum 0.0000 0.0000 3485.0000 ordered 0.0000 0.0000 1743.0000 length 0.0000
-layer Bracing Toolpath: 30 objects
-layer Bracing Toolpath curves: 3630 sum 1267.5000 0.0000 105306.3000 ordered 633.9246 -866.3869 34537.8217 length 26684.2197
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Outer Toolpath: 30 objects
-layer Outer Toolpath curves: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 2582.3550 length 9658.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 9 sum 55.0000 0.0000 0.0900 ordered 30.5556 -73.3333 0.0500 length 440.0000
-[box: layer]
-layers: 16
-toolpath points: 416 sum 0.0000 0.0000 6244.1600 ordered -80.0000 112.5000 4234.5850 length 4152.9706
-frames: 416 sum 0.0000 0.0000 6244.1600 ordered -80.0000 112.5000 4234.5850 length 4152.9706
-frames directions: 832 sum -0.4142 1.0000 0.0000 ordered -2.2085 -6.2056 0.0000 length 1093.4568
-skirt frames: 38 sum 0.0000 0.0000 0.3800 ordered -192.5000 240.0000 0.1950 length 370.0000
-skirt frames directions: 76 sum 0.0000 0.0000 38.0000 ordered -5.5000 -4.0000 19.5000 length 106.0660
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 80 sum -640.0000 -400.0000 1200.8000 ordered -340.0000 -192.5000 820.4050 length 4190.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 4080 4800 0
-analysis Robot: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 3060 5600 0
-analysis Both: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 6120 3200 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 454
-sent positions: 454 sum 0.0000 0.0000 6244.5400 ordered -89.4163 123.1718 4402.8036 length 4538.7820
-sent directions: 454 sum 0.0000 0.0000 454.0000 ordered 0.0000 0.0000 227.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Clay Model: 85 objects
-layer Clay Model meshes: 85 meshes 3672 vertices 4080 faces sum 0.0000 0.0000 51876.7205
-layer Outer Toolpath: 16 objects
-layer Outer Toolpath curves: 80 sum -640.0000 -400.0000 1200.8000 ordered -340.0000 -192.5000 395.4050 length 4190.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 5 sum -55.0000 -40.0000 0.0500 ordered -55.0000 -8.0000 0.0300 length 380.0000
-[L-shape: spiral]
-layers: 20
-toolpath points: 643 sum -5632.1301 -5698.1790 12225.2735 ordered -2765.9034 -3005.8029 8161.6592 length 6230.2353
-frames: 643 sum -5632.1301 -5698.1790 12225.2735 ordered -2765.9034 -3005.8029 8161.6592 length 6230.2353
-frames directions: 1286 sum -0.0915 -0.8561 -638.5957 ordered 5.3655 -0.5995 -319.8402 length 1817.9213
-skirt frames: 46 sum -300.0000 -300.0000 0.4600 ordered 206.7391 -455.7609 0.2350 length 450.0000
-skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered -5.3478 -4.8478 23.5000 length 128.6934
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 140 sum -1500.0000 -1200.0000 2661.4000 ordered -721.0714 -634.2857 1805.7050 length 6838.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
-analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 765 2200 0
-analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 765 2200 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 689
-sent positions: 689 sum -5932.1301 -5998.1790 12225.7335 ordered -2943.4599 -3215.9833 8432.9757 length 6785.0505
-sent directions: 689 sum 0.0000 0.0000 689.0000 ordered 0.0000 0.0000 345.0000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 7 sum -60.0000 -45.0000 0.0700 ordered 8.5714 -64.2857 0.0400 length 460.0000
-layer Spiral Points: 643 objects
-layer Spiral Points points: 643 sum -5632.1301 -5698.1790 12225.2735 ordered -2874.9858 -2701.2380 4082.6271 length 6230.2353
-layer Spiral Toolpath: 1 objects
-layer Spiral Toolpath curves: 643 sum -5632.1301 -5698.1790 12225.2735 ordered -2765.9034 -3005.8029 8161.6592 length 6230.2353
-[sphere mesh: spiral, base]
-layers: 30
-toolpath points: 440 sum 7.9225 -12.5883 15721.2750 ordered 10.0245 -11.7459 9763.1661 length 4344.5505
-frames: 440 sum 7.9225 -12.5883 15721.2750 ordered 10.0245 -11.7459 9763.1661 length 4344.5505
-frames directions: 880 sum 0.0508 3.3531 380.5025 ordered 0.5218 2.3036 191.8996 length 1241.0569
-skirt frames: 10 sum 0.0000 0.0000 0.0000 ordered -11.1928 21.9671 0.0000 length 84.7539
-skirt frames directions: 20 sum 0.0000 0.0000 10.0000 ordered -1.3796 -0.8454 5.5000 length 26.8701
-base frames: 12 sum 0.0000 0.0000 24.0000 ordered 0.0000 0.1349 18.3333 length 6.4649
-base frames directions: 24 sum 0.0000 0.0000 12.0000 ordered -0.7049 -0.0555 6.5000 length 32.5269
-contours: 2390 sum -140.1945 -364.1441 84833.9000 ordered -162.3468 -91.1175 54184.6119 length 4808.3543
-base contours: 123 sum -0.4048 -0.4048 246.0000 ordered -1.0403 0.6322 178.6667 length 7.5930
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 269790 58880 0
-analysis Robot: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 254235 33000 0
-analysis Both: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 296310 0 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 462
-sent positions: 462 sum 7.9225 -12.5883 15745.2750 ordered 9.6821 -11.3070 10047.8812 length 4452.8933
-sent directions: 462 sum 0.0000 0.0000 462.0000 ordered 0.0000 0.0000 231.5000 length 0.0000
-layer Base Contour: 3 objects
-layer Base Contour curves: 123 sum -0.4048 -0.4048 246.0000 ordered -1.0403 0.6322 69.3333 length 7.5930
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 41 sum -10.7743 -10.7743 0.0000 ordered -72.2994 61.2623 0.0000 length 95.6397
-layer Spiral Points: 440 objects
-layer Spiral Points points: 440 sum 7.9225 -12.5883 15721.2750 ordered -2.0840 -0.8710 5993.8391 length 4344.5505
-layer Spiral Toolpath: 1 objects
-layer Spiral Toolpath curves: 440 sum 7.9225 -12.5883 15721.2750 ordered 10.0245 -11.7459 9763.1661 length 4344.5505
-[L-shape: layer, zigzag bracing, flipped]
-layers: 20
-toolpath points: 2520 sum -20849.5867 -21844.7349 47905.2000 ordered -10543.5846 -10515.2991 32341.1050 length 16437.2953
-frames: 2520 sum -20849.5867 -21844.7349 47905.2000 ordered -10543.5846 -10515.2991 32341.1050 length 16437.2953
-frames directions: 5040 sum 28.8825 10.1678 0.0000 ordered 25.8457 16.0284 0.0000 length 7111.3666
-skirt frames: 46 sum -300.0000 -300.0000 0.4600 ordered -226.1180 219.2391 0.2350 length 432.8571
-skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered 6.6522 0.1522 23.5000 length 128.6934
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 160 sum 1200.0000 -828.5714 3041.6000 ordered 611.2500 -401.8750 2062.3050 length 6838.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
-analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 2549 978 0
-analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 2549 978 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 2566
-sent positions: 2566 sum -21149.5867 -22144.7349 47905.6600 ordered -10732.3911 -10714.4687 32620.1226 length 16888.1802
-sent directions: 2566 sum 0.0000 0.0000 2566.0000 ordered 0.0000 0.0000 1283.5000 length 0.0000
-layer Bracing Toolpath: 20 objects
-layer Bracing Toolpath curves: 2400 sum -19908.5714 -21418.5714 45624.0000 ordered -10142.7682 -10066.0521 14841.5050 length 18256.7007
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Outer Toolpath: 20 objects
-layer Outer Toolpath curves: 160 sum 1200.0000 -828.5714 3041.6000 ordered 611.2500 -401.8750 998.3050 length 6838.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 8 sum 120.0000 -11.4286 0.0800 ordered 82.5000 23.5714 0.0450 length 460.0000
-[cylinder: layer, wave bracing]
-layers: 30
-toolpath points: 3420 sum 1542.1034 -28.6275 119734.2000 ordered 751.0683 -415.7099 76965.6050 length 18394.2337
-frames: 3420 sum 1542.1034 -28.6275 119734.2000 ordered 751.0683 -415.7099 76965.6050 length 18394.2337
-frames directions: 6840 sum -22.9953 17.8705 0.0000 ordered -1.4667 18.0295 0.0000 length 8934.4666
-skirt frames: 35 sum 0.0000 0.0000 0.0000 ordered -27.5000 -305.5500 0.0000 length 335.2510
-skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
-base frames: 186 sum -12.7279 38.1838 372.0000 ordered -48.8022 52.2608 269.6667 length 4658.1277
-base frames directions: 372 sum -11.8982 28.5185 186.0000 ordered -5.6117 15.7434 93.5000 length 524.6732
-contours: 270 sum 1200.0000 0.0000 9452.7000 ordered 602.2222 -53.3333 6092.3550 length 9658.0000
-base contours: 27 sum 120.0000 0.0000 54.0000 ordered 62.2222 -53.3333 40.0000 length 964.0000
-infill: 108 sum -12.7279 38.1838 216.0000 ordered -63.4755 190.5807 157.0000 length 3782.9408
-analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
-analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 44625 1711 0
-analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45135 940 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 3641
-sent positions: 3641 sum 1529.3755 9.5563 120106.2000 ordered 796.2025 -392.1153 79578.9083 length 23481.9923
-sent directions: 3641 sum 0.0000 0.0000 3641.0000 ordered 0.0000 0.0000 1821.0000 length 0.0000
-layer Base Contour: 3 objects
-layer Base Contour curves: 27 sum 120.0000 0.0000 54.0000 ordered 62.2222 -53.3333 16.0000 length 964.0000
-layer Base Infill: 3 objects
-layer Base Infill curves: 108 sum -12.7279 38.1838 216.0000 ordered -63.4755 190.5807 61.0000 length 3782.9408
-layer Bracing Toolpath: 30 objects
-layer Bracing Toolpath curves: 21630 sum 1132.5000 0.0000 757266.3000 ordered 566.2762 -3919.1785 270620.8217 length 26320.4388
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Outer Toolpath: 30 objects
-layer Outer Toolpath curves: 270 sum 1200.0000 0.0000 9452.7000 ordered 602.2222 -53.3333 3395.3550 length 9658.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 9 sum 55.0000 0.0000 0.0000 ordered 30.5556 -73.3333 0.0000 length 440.0000
-[vase: spiral]
-layers: 27
-toolpath points: 808 sum 528.1795 17.5711 20783.9982 ordered 657.8925 -146.3250 13870.6442 length 7809.7994
-frames: 808 sum 528.1795 17.5711 20783.9982 ordered 657.8925 -146.3250 13870.6442 length 7809.7994
-frames directions: 1616 sum -41.6690 -0.7445 -775.2778 ordered -16.4259 0.0036 -387.4833 length 2288.8271
-skirt frames: 38 sum -86.5652 -0.0002 0.3800 ordered -73.5031 322.0523 0.1950 length 354.8366
-skirt frames directions: 76 sum -0.0002 -0.0001 38.0000 ordered 6.2130 0.5033 19.5000 length 106.0660
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 2187 sum 4426.8542 606.0500 56883.8700 ordered 3046.0458 831.2725 38282.9400 length 8804.9112
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 3240 vertices 3528 faces sum 4808.9739 379.0432 92806.6177 colors 622849 498728 0
-analysis Robot: 1 meshes 3240 vertices 3528 faces sum 4808.9739 379.0432 92806.6177 colors 735300 77486 0
-analysis Both: 1 meshes 3240 vertices 3528 faces sum 4808.9739 379.0432 92806.6177 colors 810244 53702 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 846
-sent positions: 846 sum 441.6143 17.5710 20784.3782 ordered 648.7646 -124.4975 14181.1819 length 8180.4106
-sent directions: 846 sum 0.0000 0.0000 846.0000 ordered 0.0000 0.0000 423.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 133 sum -129.1932 0.0383 1.3300 ordered -63.6383 1091.6427 0.6700 length 374.7898
-layer Spiral Points: 808 objects
-layer Spiral Points points: 808 sum 528.1795 17.5711 20783.9982 ordered -129.0593 163.9179 6939.0768 length 7809.7994
-layer Spiral Toolpath: 1 objects
-layer Spiral Toolpath curves: 808 sum 528.1795 17.5711 20783.9982 ordered 657.8925 -146.3250 13870.6442 length 7809.7994
-[L-shape: layer]
-layers: 20
-toolpath points: 680 sum -6000.0000 -6000.0000 12926.8000 ordered -2801.9118 -3164.4118 8733.9050 length 6793.7627
-frames: 680 sum -6000.0000 -6000.0000 12926.8000 ordered -2801.9118 -3164.4118 8733.9050 length 6793.7627
-frames directions: 1360 sum 16.9828 1.0000 0.0000 ordered 8.4854 -6.4351 0.0000 length 1981.8044
-skirt frames: 46 sum -300.0000 -300.0000 0.4600 ordered 206.7391 -455.7609 0.2350 length 450.0000
-skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered -5.3478 -4.8478 23.5000 length 128.6934
-base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-contours: 140 sum -1500.0000 -1200.0000 2661.4000 ordered -721.0714 -634.2857 1805.7050 length 6838.0000
-base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
-analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
-analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 1785 1400 0
-analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 1785 1400 0
-sent feed_rate: 100
-sent travel_speed: 10
-sent spindle_speed: 500
-sent nozzle_tool: T10
-sent layer_height: 2
-sent point_count: 726
-sent positions: 726 sum -6300.0000 -6300.0000 12927.2600 ordered -2991.4463 -3372.9545 8999.5854 length 7259.5741
-sent directions: 726 sum 0.0000 0.0000 726.0000 ordered 0.0000 0.0000 363.5000 length 0.0000
-layer Build Volume: 12 objects
-layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
-layer Clay Model: 147 objects
-layer Clay Model meshes: 147 meshes 6804 vertices 7560 faces sum -32400.0000 -21060.0000 123188.0396
-layer Outer Toolpath: 20 objects
-layer Outer Toolpath curves: 140 sum -1500.0000 -1200.0000 2661.4000 ordered -721.0714 -634.2857 874.7050 length 6838.0000
-layer Print Position: 3 objects
-layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
-layer Skirt: 1 objects
-layer Skirt curves: 7 sum -60.0000 -45.0000 0.0700 ordered 8.5714 -64.2857 0.0400 length 460.0000
 [L-shape: layer, base]
 layers: 20
 toolpath points: 680 sum -6000.0000 -6000.0000 18366.8000 ordered -2801.9118 -3164.4118 11457.9050 length 6793.7627
@@ -840,6 +201,682 @@ layer Base Infill: 3 objects
 layer Base Infill curves: 108 sum -12.7279 38.1838 216.0000 ordered -63.4755 190.5807 61.0000 length 3782.9408
 layer Bracing Toolpath: 30 objects
 layer Bracing Toolpath curves: 21630 sum 1267.5000 0.0000 757266.3000 ordered 633.7793 -5235.3730 270620.8217 length 27080.9501
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Outer Toolpath: 30 objects
+layer Outer Toolpath curves: 270 sum 1200.0000 0.0000 9452.7000 ordered 602.2222 -53.3333 3395.3550 length 9658.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 9 sum 55.0000 0.0000 0.0000 ordered 30.5556 -73.3333 0.0000 length 440.0000
+[cylinder: layer]
+layers: 30
+toolpath points: 780 sum 1041.2397 -17.2784 22627.8000 ordered 518.7295 -162.7922 15224.0717 length 7550.0952
+frames: 780 sum 1041.2397 -17.2784 22627.8000 ordered 518.7295 -162.7922 15224.0717 length 7550.0952
+frames directions: 1560 sum -25.1425 25.9910 0.0000 ordered -8.5478 16.9037 0.0000 length 2063.8638
+skirt frames: 35 sum 0.0000 0.0000 0.3500 ordered -27.5000 -305.5500 0.1800 length 335.2510
+skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 5279.3550 length 9658.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
+analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 44115 1400 0
+analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45135 600 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 815
+sent positions: 815 sum 1041.2397 -17.2784 22628.1500 ordered 539.9876 -169.6649 15542.0309 length 7902.5425
+sent directions: 815 sum 0.0000 0.0000 815.0000 ordered 0.0000 0.0000 408.0000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Clay Model: 3953 objects
+layer Clay Model meshes: 3953 meshes 211850 vertices 235692 faces sum 2508.4507 -62.2736 5876358.4264
+layer Outer Toolpath: 30 objects
+layer Outer Toolpath curves: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 2582.3550 length 9658.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 9 sum 55.0000 0.0000 0.0900 ordered 30.5556 -73.3333 0.0500 length 440.0000
+[sphere mesh: spiral]
+layers: 30
+toolpath points: 440 sum 7.9224 -12.5882 13081.2750 ordered 10.0245 -11.7459 8440.1660 length 4344.5506
+frames: 440 sum 7.9224 -12.5882 13081.2750 ordered 10.0245 -11.7459 8440.1660 length 4344.5506
+frames directions: 880 sum 0.0508 3.3531 380.5025 ordered 0.5218 2.3036 191.8996 length 1241.0569
+skirt frames: 10 sum 0.0000 0.0000 0.1000 ordered -11.1928 21.9671 0.0550 length 84.7539
+skirt frames directions: 20 sum 0.0000 0.0000 10.0000 ordered -1.3796 -0.8454 5.5000 length 26.8701
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 2390 sum -138.5813 -366.6698 70493.9000 ordered -162.6844 -93.6658 47011.6119 length 4800.5770
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 269790 58880 0
+analysis Robot: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 261375 27400 0
+analysis Both: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 296310 0 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 450
+sent positions: 450 sum 7.9224 -12.5882 13081.3750 ordered 9.7290 -11.2764 8543.3030 length 4444.7302
+sent directions: 450 sum 0.0000 0.0000 450.0000 ordered 0.0000 0.0000 225.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 41 sum -10.7743 -10.7743 0.4100 ordered -72.2994 61.2623 0.2100 length 95.6397
+layer Spiral Points: 440 objects
+layer Spiral Points points: 440 sum 7.9224 -12.5882 13081.2750 ordered -2.0840 -0.8710 4670.8391 length 4344.5506
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 440 sum 7.9224 -12.5882 13081.2750 ordered 10.0245 -11.7459 8440.1660 length 4344.5506
+[box mesh: layer]
+layers: 12
+toolpath points: 240 sum 0.0000 0.0000 2642.4000 ordered 32.5125 -72.5000 1803.3717 length 2391.4974
+frames: 240 sum 0.0000 0.0000 2642.4000 ordered 32.5125 -72.5000 1803.3717 length 2391.4974
+frames directions: 480 sum 0.5152 -0.4751 0.0000 ordered 2.2099 4.6923 0.0000 length 616.5784
+skirt frames: 32 sum 0.0000 0.0000 0.3200 ordered 135.0000 -175.0000 0.1650 length 310.0000
+skirt frames directions: 64 sum 0.0000 0.0000 32.0000 ordered 4.5000 3.5000 16.5000 length 89.0955
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 420 sum 360.0000 190.0500 4624.2000 ordered 255.7763 -9.5773 3151.7717 length 2455.3238
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 150 vertices 96 faces sum 0.0000 0.0000 1800.0000 colors 12750 20000 0
+analysis Robot: 1 meshes 150 vertices 96 faces sum 0.0000 0.0000 1800.0000 colors 13005 19800 0
+analysis Both: 1 meshes 150 vertices 96 faces sum 0.0000 0.0000 1800.0000 colors 22695 12200 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 272
+sent positions: 272 sum 0.0000 0.0000 2642.7200 ordered 44.5699 -84.5588 1902.1003 length 2717.3088
+sent directions: 272 sum 0.0000 0.0000 272.0000 ordered 0.0000 0.0000 136.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Clay Model: 425 objects
+layer Clay Model meshes: 425 meshes 22248 vertices 24720 faces sum 0.0000 0.0000 242574.4825
+layer Outer Toolpath: 12 objects
+layer Outer Toolpath curves: 420 sum 360.0000 190.0500 4624.2000 ordered 255.7763 1.7991 1483.4383 length 2455.3238
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 5 sum 45.0000 35.0000 0.0500 ordered 45.0000 7.0000 0.0300 length 320.0000
+[box: spiral, start angle, height offsets, dense frames]
+layers: 13
+toolpath points: 1250 sum 78.5231 49.0770 18774.0566 ordered 457.9068 -362.8067 11898.4594 length 3117.9400
+frames: 1250 sum 78.5231 49.0770 18774.0566 ordered 457.9068 -362.8067 11898.4594 length 3117.9400
+frames directions: 2500 sum 1.0002 -0.9926 1259.9106 ordered 16.8474 9.9097 630.4537 length 3532.2102
+skirt frames: 152 sum 0.0000 0.0000 457.5200 ordered -852.5000 900.0000 230.2650 length 377.5000
+skirt frames directions: 304 sum 0.0000 0.0000 152.0000 ordered -22.0000 -16.0000 76.5000 length 428.5067
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 65 sum -520.0000 -325.0000 975.6500 ordered -280.0000 -155.0000 635.3300 length 3404.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 4080 4800 0
+analysis Robot: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 0 8000 0
+analysis Both: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 4080 4800 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 1402
+sent positions: 1402 sum 78.5231 49.0770 19231.5766 ordered 324.3502 -220.5768 12668.8524 length 3609.1556
+sent directions: 1402 sum 0.0000 0.0000 1402.0000 ordered 0.0000 0.0000 701.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 5 sum -55.0000 -40.0000 15.0500 ordered -55.0000 -8.0000 9.0300 length 380.0000
+layer Spiral Points: 1250 objects
+layer Spiral Points points: 1250 sum 78.5231 49.0770 18774.0566 ordered -379.3208 411.9229 6890.6164 length 3117.9400
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 1250 sum 78.5231 49.0770 18774.0566 ordered 457.9068 -362.8067 11898.4594 length 3117.9400
+[L-shape: layer, wave bracing, flipped]
+layers: 20
+toolpath points: 2620 sum -21763.1449 -21815.7060 65526.2000 ordered -10995.3681 -10483.2381 41487.1050 length 17159.5926
+frames: 2620 sum -21763.1449 -21815.7060 65526.2000 ordered -10995.3681 -10483.2381 41487.1050 length 17159.5926
+frames directions: 5240 sum -0.6569 1.4476 0.0000 ordered 10.7888 11.6900 0.0000 length 7434.5442
+skirt frames: 46 sum -300.0000 -300.0000 0.0000 ordered 206.7391 -455.7609 0.0000 length 450.0000
+skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered -5.3478 -4.8478 23.5000 length 128.6934
+base frames: 264 sum -2358.2838 -2301.4555 528.0000 ordered -1214.1148 -1033.3279 382.3333 length 4826.5679
+base frames directions: 528 sum -13.4341 34.9134 264.0000 ordered -8.1402 18.8755 132.5000 length 745.2905
+contours: 160 sum 1200.0000 -828.5714 4001.6000 ordered 611.2500 -401.8750 2545.3050 length 6838.0000
+base contours: 21 sum -225.0000 -180.0000 42.0000 ordered -83.5714 -124.2857 31.3333 length 1024.0000
+infill: 162 sum -1458.2838 -1401.4555 324.0000 ordered -907.8273 -408.8247 235.0000 length 3603.0468
+analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
+analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 3060 400 0
+analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 3060 400 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 2930
+sent positions: 2930 sum -24421.4287 -24417.1615 66054.2000 ordered -12277.7941 -11818.6291 44073.2290 length 22554.1185
+sent directions: 2930 sum 0.0000 0.0000 2930.0000 ordered 0.0000 0.0000 1465.5000 length 0.0000
+layer Base Contour: 3 objects
+layer Base Contour curves: 21 sum -225.0000 -180.0000 42.0000 ordered -83.5714 -124.2857 12.6667 length 1024.0000
+layer Base Infill: 11 objects
+layer Base Infill curves: 162 sum -1458.2838 -1401.4555 324.0000 ordered -1098.7048 -517.7604 91.0000 length 3714.2586
+layer Bracing Toolpath: 20 objects
+layer Bracing Toolpath curves: 14420 sum -126340.1324 -127046.9310 360644.2000 ordered -64266.1917 -59623.4779 132388.1050 length 19240.2118
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Outer Toolpath: 20 objects
+layer Outer Toolpath curves: 160 sum 1200.0000 -828.5714 4001.6000 ordered 611.2500 -401.8750 1481.3050 length 6838.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 7 sum -60.0000 -45.0000 0.0000 ordered 8.5714 -64.2857 0.0000 length 460.0000
+[box: spiral]
+layers: 16
+toolpath points: 392 sum 79.5385 -0.0577 5898.7465 ordered 59.5397 -129.4021 3941.8493 length 3724.4297
+frames: 392 sum 79.5385 -0.0577 5898.7465 ordered 59.5397 -129.4021 3941.8493 length 3724.4297
+frames directions: 784 sum 0.0000 1.9845 395.3086 ordered 3.9463 1.4858 198.1539 length 1106.8945
+skirt frames: 38 sum 0.0000 0.0000 0.3800 ordered -192.5000 240.0000 0.1950 length 370.0000
+skirt frames directions: 76 sum 0.0000 0.0000 38.0000 ordered -5.5000 -4.0000 19.5000 length 106.0660
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 80 sum -640.0000 -400.0000 1200.8000 ordered -340.0000 -192.5000 820.4050 length 4190.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 4080 4800 0
+analysis Robot: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 3060 5600 0
+analysis Both: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 6120 3200 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 430
+sent positions: 430 sum 79.5385 -0.0577 5899.1265 ordered 44.2954 -96.7623 4114.8017 length 4194.0539
+sent directions: 430 sum 0.0000 0.0000 430.0000 ordered 0.0000 0.0000 215.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Clay Model: 398 objects
+layer Clay Model meshes: 398 meshes 21386 vertices 23772 faces sum 4375.0780 -3.1152 318564.4904
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 5 sum -55.0000 -40.0000 0.0500 ordered -55.0000 -8.0000 0.0300 length 380.0000
+layer Spiral Points: 392 objects
+layer Spiral Points points: 392 sum 79.5385 -0.0577 5898.7465 ordered 20.2017 129.3442 1971.9450 length 3724.4297
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 392 sum 79.5385 -0.0577 5898.7465 ordered 59.5397 -129.4021 3941.8493 length 3724.4297
+[sphere mesh: layer]
+layers: 30
+toolpath points: 456 sum -66.5514 -173.1202 13654.5600 ordered -28.3022 -37.8761 8810.5350 length 4652.0681
+frames: 456 sum -66.5514 -173.1202 13654.5600 ordered -28.3022 -37.8761 8810.5350 length 4652.0681
+frames directions: 912 sum -0.0645 -7.8265 0.0000 ordered -2.6306 -5.1075 0.0000 length 1147.0958
+skirt frames: 10 sum 0.0000 0.0000 0.1000 ordered -11.1928 21.9671 0.0550 length 84.7539
+skirt frames directions: 20 sum 0.0000 0.0000 10.0000 ordered -1.3796 -0.8454 5.5000 length 26.8701
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 2390 sum -138.5813 -366.6698 70493.9000 ordered -162.6844 -93.6658 47011.6119 length 4800.5770
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 269790 58880 0
+analysis Robot: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 258486 32742 0
+analysis Both: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 296259 1867 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 466
+sent positions: 466 sum -66.5514 -173.1202 13654.6600 ordered -29.3632 -40.3069 8914.4852 length 4751.9053
+sent directions: 466 sum 0.0000 0.0000 466.0000 ordered 0.0000 0.0000 233.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Clay Model: 2431 objects
+layer Clay Model meshes: 2431 meshes 129600 vertices 144000 faces sum -684.4356 1100.0278 3759695.9530
+layer Outer Toolpath: 30 objects
+layer Outer Toolpath curves: 2390 sum -138.5813 -366.6698 70493.9000 ordered -291.1349 -177.9791 23511.7835 length 4800.5770
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 41 sum -10.7743 -10.7743 0.4100 ordered -72.2994 61.2623 0.2100 length 95.6397
+[vase: spiral, shrinkage, clockwise]
+layers: 31
+toolpath points: 1058 sum 839.4889 -28.8442 31374.6925 ordered 1025.9537 182.3273 20936.1415 length 10297.3578
+frames: 1058 sum 839.4889 -28.8442 31374.6925 ordered 1025.9537 182.3273 20936.1415 length 10297.3578
+frames directions: 2116 sum 53.7357 -6.1022 1028.6684 ordered 30.9087 -3.0640 514.5530 length 2980.7066
+skirt frames: 42 sum -108.7290 0.0001 0.4200 ordered -87.6671 389.4790 0.2150 length 391.4007
+skirt frames directions: 84 sum 0.0001 -0.0001 42.0000 ordered 6.4314 0.5030 21.5000 length 117.3797
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 2511 sum 5880.6297 797.1072 75355.1100 ordered 4052.7437 1010.8825 50652.5600 length 11467.9734
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 622849 498729 0
+analysis Robot: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 796805 40895 0
+analysis Both: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 821653 33183 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 1100
+sent positions: 1100 sum 730.7599 -28.8441 31375.1125 ordered 1015.4869 189.1354 21334.7126 length 10704.6138
+sent directions: 1100 sum 0.0000 0.0000 1100.0000 ordered 0.0000 0.0000 550.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 145 sum -178.7729 -2.3617 1.4500 ordered -34.6836 1269.8991 0.7300 length 416.1667
+layer Spiral Points: 1058 objects
+layer Spiral Points points: 1058 sum 839.4889 -28.8442 31374.6925 ordered -185.6714 -211.1988 10468.2058 length 10297.3578
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 1058 sum 839.4889 -28.8442 31374.6925 ordered 1025.9537 182.3273 20936.1415 length 10297.3578
+[cylinder: spiral, 0.4 mm layers, follows the surface]
+layers: 150
+toolpath points: 3746 sum 54.7219 -1.1605 111679.2179 ordered 34.7266 -160.3221 74466.4402 length 37347.3779
+frames: 3746 sum 54.7219 -1.1605 111679.2179 ordered 34.7266 -160.3221 74466.4402 length 37347.3779
+frames directions: 7492 sum 0.0291 1.3653 3752.0201 ordered 4.0002 0.8660 1876.5101 length 10593.7414
+skirt frames: 35 sum 0.0000 0.0000 0.3500 ordered -27.5000 -305.5500 0.1800 length 335.2510
+skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 1350 sum 6000.0000 0.0000 40243.5000 ordered 3002.2222 -53.3333 26886.3550 length 48059.6000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
+analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 44370 1200 0
+analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45135 600 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 0.4
+sent point_count: 3781
+sent positions: 3781 sum 54.7219 -1.1605 111679.5679 ordered 34.6571 -161.6772 74810.9135 length 37699.8252
+sent directions: 3781 sum 0.0000 -0.0022 3780.9952 ordered -0.0064 -0.0014 1890.9976 length 1.5034
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 9 sum 55.0000 0.0000 0.0900 ordered 30.5556 -73.3333 0.0500 length 440.0000
+layer Spiral Points: 3746 objects
+layer Spiral Points points: 3746 sum 54.7219 -1.1605 111679.2179 ordered 20.0099 159.1613 37242.5905 length 37347.3779
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 3746 sum 54.7219 -1.1605 111679.2179 ordered 34.7266 -160.3221 74466.4402 length 37347.3779
+[cylinder: layer, zigzag bracing]
+layers: 30
+toolpath points: 3390 sum 1367.3585 -26.3998 98343.9000 ordered 660.7911 -410.9237 66117.6217 length 18225.0112
+frames: 3390 sum 1367.3585 -26.3998 98343.9000 ordered 660.7911 -410.9237 66117.6217 length 18225.0112
+frames directions: 6780 sum -11.2529 6.9146 0.0000 ordered 4.4269 12.3294 0.0000 length 8868.1603
+skirt frames: 35 sum 0.0000 0.0000 0.3500 ordered -27.5000 -305.5500 0.1800 length 335.2510
+skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 5279.3550 length 9658.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
+analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45135 600 0
+analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45390 400 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 3425
+sent positions: 3425 sum 1367.3585 -26.3998 98344.2500 ordered 667.7305 -410.1167 66446.9431 length 18577.4584
+sent directions: 3425 sum 0.0000 0.0000 3425.0000 ordered 0.0000 0.0000 1713.0000 length 0.0000
+layer Bracing Toolpath: 30 objects
+layer Bracing Toolpath curves: 3630 sum 1132.5000 0.0000 105306.3000 ordered 566.4060 -648.5271 34537.8217 length 26063.2863
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Outer Toolpath: 30 objects
+layer Outer Toolpath curves: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 2582.3550 length 9658.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 9 sum 55.0000 0.0000 0.0900 ordered 30.5556 -73.3333 0.0500 length 440.0000
+[box: layer]
+layers: 16
+toolpath points: 416 sum 0.0000 0.0000 6244.1600 ordered -80.0000 112.5000 4234.5850 length 4152.9706
+frames: 416 sum 0.0000 0.0000 6244.1600 ordered -80.0000 112.5000 4234.5850 length 4152.9706
+frames directions: 832 sum -0.4142 1.0000 0.0000 ordered -2.2085 -6.2056 0.0000 length 1093.4568
+skirt frames: 38 sum 0.0000 0.0000 0.3800 ordered -192.5000 240.0000 0.1950 length 370.0000
+skirt frames directions: 76 sum 0.0000 0.0000 38.0000 ordered -5.5000 -4.0000 19.5000 length 106.0660
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 80 sum -640.0000 -400.0000 1200.8000 ordered -340.0000 -192.5000 820.4050 length 4190.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 4080 4800 0
+analysis Robot: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 3060 5600 0
+analysis Both: 1 meshes 40 vertices 20 faces sum 0.0000 0.0000 640.0000 colors 6120 3200 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 454
+sent positions: 454 sum 0.0000 0.0000 6244.5400 ordered -89.4163 123.1718 4402.8036 length 4538.7820
+sent directions: 454 sum 0.0000 0.0000 454.0000 ordered 0.0000 0.0000 227.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Clay Model: 85 objects
+layer Clay Model meshes: 85 meshes 3672 vertices 4080 faces sum 0.0000 0.0000 51876.7205
+layer Outer Toolpath: 16 objects
+layer Outer Toolpath curves: 80 sum -640.0000 -400.0000 1200.8000 ordered -340.0000 -192.5000 395.4050 length 4190.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 5 sum -55.0000 -40.0000 0.0500 ordered -55.0000 -8.0000 0.0300 length 380.0000
+[L-shape: spiral]
+layers: 20
+toolpath points: 643 sum -5632.1301 -5698.1790 12225.2735 ordered -2765.9034 -3005.8029 8161.6592 length 6230.2353
+frames: 643 sum -5632.1301 -5698.1790 12225.2735 ordered -2765.9034 -3005.8029 8161.6592 length 6230.2353
+frames directions: 1286 sum -0.0915 -0.8561 -638.5957 ordered 5.3655 -0.5995 -319.8402 length 1817.9213
+skirt frames: 46 sum -300.0000 -300.0000 0.4600 ordered 206.7391 -455.7609 0.2350 length 450.0000
+skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered -5.3478 -4.8478 23.5000 length 128.6934
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 140 sum -1500.0000 -1200.0000 2661.4000 ordered -721.0714 -634.2857 1805.7050 length 6838.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
+analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 765 2200 0
+analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 765 2200 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 689
+sent positions: 689 sum -5932.1301 -5998.1790 12225.7335 ordered -2943.4599 -3215.9833 8432.9757 length 6785.0505
+sent directions: 689 sum 0.0000 0.0000 689.0000 ordered 0.0000 0.0000 345.0000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 7 sum -60.0000 -45.0000 0.0700 ordered 8.5714 -64.2857 0.0400 length 460.0000
+layer Spiral Points: 643 objects
+layer Spiral Points points: 643 sum -5632.1301 -5698.1790 12225.2735 ordered -2874.9858 -2701.2380 4082.6271 length 6230.2353
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 643 sum -5632.1301 -5698.1790 12225.2735 ordered -2765.9034 -3005.8029 8161.6592 length 6230.2353
+[vase: spiral, base, shrinkage, clockwise]
+layers: 31
+toolpath points: 1058 sum 839.4889 -28.8442 37722.6925 ordered 1025.9537 182.3273 24113.1415 length 10297.3578
+frames: 1058 sum 839.4889 -28.8442 37722.6925 ordered 1025.9537 182.3273 24113.1415 length 10297.3578
+frames directions: 2116 sum 53.7357 -6.1022 1028.6684 ordered 30.9087 -3.0640 514.5530 length 2980.7066
+skirt frames: 42 sum -108.7290 0.0001 0.0000 ordered -87.6671 389.4790 0.0000 length 391.4007
+skirt frames directions: 84 sum 0.0001 -0.0001 42.0000 ordered 6.4314 0.5030 21.5000 length 117.3797
+base frames: 255 sum -658.2772 -13.2794 510.0000 ordered -398.6711 246.2964 369.3333 length 5301.4468
+base frames directions: 510 sum 2.7368 25.7246 255.0000 ordered 3.9376 15.2497 128.0000 length 719.8347
+contours: 2511 sum 5880.6297 797.1072 90421.1100 ordered 4052.7437 1010.8825 58188.5600 length 11467.9734
+base contours: 243 sum -197.5692 0.0356 486.0000 ordered -88.8926 464.4799 352.0000 length 1099.6315
+infill: 150 sum -383.1902 -13.2867 300.0000 ordered -292.8963 269.4752 217.6667 length 4176.0160
+analysis Clay: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 622849 498729 0
+analysis Robot: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 790657 45223 0
+analysis Both: 1 meshes 3240 vertices 3528 faces sum 5464.7431 430.7310 105462.0648 colors 820945 35283 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 1355
+sent positions: 1355 sum 72.4827 -42.1235 38232.6925 ordered 886.9347 194.0528 27181.5080 length 16087.6362
+sent directions: 1355 sum 0.0000 0.0000 1355.0000 ordered 0.0000 0.0000 678.0000 length 0.0000
+layer Base Contour: 3 objects
+layer Base Contour curves: 243 sum -197.5692 0.0356 486.0000 ordered -88.8926 464.4799 136.0000 length 1099.6315
+layer Base Infill: 38 objects
+layer Base Infill curves: 150 sum -383.1902 -13.2867 300.0000 ordered -91.8535 -278.5750 84.3333 length 5255.5043
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 145 sum -178.7729 -2.3617 0.0000 ordered -34.6836 1269.8991 0.0000 length 416.1667
+layer Spiral Points: 1058 objects
+layer Spiral Points points: 1058 sum 839.4889 -28.8442 37722.6925 ordered -185.6714 -211.1988 13645.2058 length 10297.3578
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 1058 sum 839.4889 -28.8442 37722.6925 ordered 1025.9537 182.3273 24113.1415 length 10297.3578
+[L-shape: layer, zigzag bracing]
+layers: 20
+toolpath points: 2480 sum -21652.2542 -23274.3317 47144.8000 ordered -10974.1985 -11382.2064 31827.9050 length 16013.3714
+frames: 2480 sum -21652.2542 -23274.3317 47144.8000 ordered -10974.1985 -11382.2064 31827.9050 length 16013.3714
+frames directions: 4960 sum 72.6352 26.6350 0.0000 ordered 47.0239 23.4622 0.0000 length 6673.3686
+skirt frames: 46 sum -300.0000 -300.0000 0.4600 ordered -226.1180 219.2391 0.2350 length 432.8571
+skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered 6.6522 0.1522 23.5000 length 128.6934
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 160 sum 1200.0000 -828.5714 3041.6000 ordered 611.2500 -401.8750 2062.3050 length 6838.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
+analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 2550 800 0
+analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 2550 800 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 2526
+sent positions: 2526 sum -21952.2542 -23574.3317 47145.2600 ordered -11172.7702 -11594.7768 32106.8393 length 16464.2563
+sent directions: 2526 sum 0.0000 0.0000 2526.0000 ordered 0.0000 0.0000 1263.5000 length 0.0000
+layer Bracing Toolpath: 20 objects
+layer Bracing Toolpath curves: 2400 sum -19879.2857 -22139.2857 45624.0000 ordered -10133.3369 -10653.5625 14841.5050 length 18032.8674
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Outer Toolpath: 20 objects
+layer Outer Toolpath curves: 160 sum 1200.0000 -828.5714 3041.6000 ordered 611.2500 -401.8750 998.3050 length 6838.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 8 sum 120.0000 -11.4286 0.0800 ordered 82.5000 23.5714 0.0450 length 460.0000
+[cylinder: layer, zigzag bracing, flipped]
+layers: 30
+toolpath points: 3450 sum 1365.0640 28.4456 100084.5000 ordered 658.1444 -518.7933 67287.5883 length 20034.4309
+frames: 3450 sum 1365.0640 28.4456 100084.5000 ordered 658.1444 -518.7933 67287.5883 length 20034.4309
+frames directions: 6900 sum -6.4946 8.4237 0.0000 ordered 8.0827 14.2520 0.0000 length 9173.5843
+skirt frames: 35 sum 0.0000 0.0000 0.3500 ordered -27.5000 -305.5500 0.1800 length 335.2510
+skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 5279.3550 length 9658.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
+analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 37410 7488 0
+analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 41265 4134 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 3485
+sent positions: 3485 sum 1365.0640 28.4456 100084.8500 ordered 664.9679 -516.3660 67616.9709 length 20386.8782
+sent directions: 3485 sum 0.0000 0.0000 3485.0000 ordered 0.0000 0.0000 1743.0000 length 0.0000
+layer Bracing Toolpath: 30 objects
+layer Bracing Toolpath curves: 3630 sum 1267.5000 0.0000 105306.3000 ordered 633.9246 -866.3869 34537.8217 length 26684.2197
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Outer Toolpath: 30 objects
+layer Outer Toolpath curves: 270 sum 1200.0000 0.0000 7832.7000 ordered 602.2222 -53.3333 2582.3550 length 9658.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 9 sum 55.0000 0.0000 0.0900 ordered 30.5556 -73.3333 0.0500 length 440.0000
+[vase: spiral]
+layers: 27
+toolpath points: 808 sum 528.1795 17.5711 20783.9982 ordered 657.8925 -146.3250 13870.6442 length 7809.7994
+frames: 808 sum 528.1795 17.5711 20783.9982 ordered 657.8925 -146.3250 13870.6442 length 7809.7994
+frames directions: 1616 sum -41.6690 -0.7445 -775.2778 ordered -16.4259 0.0036 -387.4833 length 2288.8271
+skirt frames: 38 sum -86.5652 -0.0002 0.3800 ordered -73.5031 322.0523 0.1950 length 354.8366
+skirt frames directions: 76 sum -0.0002 -0.0001 38.0000 ordered 6.2130 0.5033 19.5000 length 106.0660
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 2187 sum 4426.8542 606.0500 56883.8700 ordered 3046.0458 831.2725 38282.9400 length 8804.9112
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 3240 vertices 3528 faces sum 4808.9739 379.0432 92806.6177 colors 622849 498728 0
+analysis Robot: 1 meshes 3240 vertices 3528 faces sum 4808.9739 379.0432 92806.6177 colors 735300 77486 0
+analysis Both: 1 meshes 3240 vertices 3528 faces sum 4808.9739 379.0432 92806.6177 colors 810244 53702 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 846
+sent positions: 846 sum 441.6143 17.5710 20784.3782 ordered 648.7646 -124.4975 14181.1819 length 8180.4106
+sent directions: 846 sum 0.0000 0.0000 846.0000 ordered 0.0000 0.0000 423.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 133 sum -129.1932 0.0383 1.3300 ordered -63.6383 1091.6427 0.6700 length 374.7898
+layer Spiral Points: 808 objects
+layer Spiral Points points: 808 sum 528.1795 17.5711 20783.9982 ordered -129.0593 163.9179 6939.0768 length 7809.7994
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 808 sum 528.1795 17.5711 20783.9982 ordered 657.8925 -146.3250 13870.6442 length 7809.7994
+[L-shape: layer]
+layers: 20
+toolpath points: 680 sum -6000.0000 -6000.0000 12926.8000 ordered -2801.9118 -3164.4118 8733.9050 length 6793.7627
+frames: 680 sum -6000.0000 -6000.0000 12926.8000 ordered -2801.9118 -3164.4118 8733.9050 length 6793.7627
+frames directions: 1360 sum 16.9828 1.0000 0.0000 ordered 8.4854 -6.4351 0.0000 length 1981.8044
+skirt frames: 46 sum -300.0000 -300.0000 0.4600 ordered 206.7391 -455.7609 0.2350 length 450.0000
+skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered -5.3478 -4.8478 23.5000 length 128.6934
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 140 sum -1500.0000 -1200.0000 2661.4000 ordered -721.0714 -634.2857 1805.7050 length 6838.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
+analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 1785 1400 0
+analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 1785 1400 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 726
+sent positions: 726 sum -6300.0000 -6300.0000 12927.2600 ordered -2991.4463 -3372.9545 8999.5854 length 7259.5741
+sent directions: 726 sum 0.0000 0.0000 726.0000 ordered 0.0000 0.0000 363.5000 length 0.0000
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Clay Model: 147 objects
+layer Clay Model meshes: 147 meshes 6804 vertices 7560 faces sum -32400.0000 -21060.0000 123188.0396
+layer Outer Toolpath: 20 objects
+layer Outer Toolpath curves: 140 sum -1500.0000 -1200.0000 2661.4000 ordered -721.0714 -634.2857 874.7050 length 6838.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 7 sum -60.0000 -45.0000 0.0700 ordered 8.5714 -64.2857 0.0400 length 460.0000
+[sphere mesh: spiral, base]
+layers: 30
+toolpath points: 440 sum 7.9225 -12.5883 15721.2750 ordered 10.0245 -11.7459 9763.1661 length 4344.5505
+frames: 440 sum 7.9225 -12.5883 15721.2750 ordered 10.0245 -11.7459 9763.1661 length 4344.5505
+frames directions: 880 sum 0.0508 3.3531 380.5025 ordered 0.5218 2.3036 191.8996 length 1241.0569
+skirt frames: 10 sum 0.0000 0.0000 0.0000 ordered -11.1928 21.9671 0.0000 length 84.7539
+skirt frames directions: 20 sum 0.0000 0.0000 10.0000 ordered -1.3796 -0.8454 5.5000 length 26.8701
+base frames: 12 sum 0.0000 0.0000 24.0000 ordered 0.0000 0.1349 18.3333 length 6.4649
+base frames directions: 24 sum 0.0000 0.0000 12.0000 ordered -0.7049 -0.0555 6.5000 length 32.5269
+contours: 2390 sum -140.1945 -364.1441 84833.9000 ordered -162.3468 -91.1175 54184.6119 length 4808.3543
+base contours: 123 sum -0.4048 -0.4048 246.0000 ordered -1.0403 0.6322 178.6667 length 7.5930
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 269790 58880 0
+analysis Robot: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 254235 33000 0
+analysis Both: 1 meshes 1162 vertices 1200 faces sum 0.0000 0.0000 34860.0001 colors 296310 0 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 462
+sent positions: 462 sum 7.9225 -12.5883 15745.2750 ordered 9.6821 -11.3070 10047.8812 length 4452.8933
+sent directions: 462 sum 0.0000 0.0000 462.0000 ordered 0.0000 0.0000 231.5000 length 0.0000
+layer Base Contour: 3 objects
+layer Base Contour curves: 123 sum -0.4048 -0.4048 246.0000 ordered -1.0403 0.6322 69.3333 length 7.5930
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 41 sum -10.7743 -10.7743 0.0000 ordered -72.2994 61.2623 0.0000 length 95.6397
+layer Spiral Points: 440 objects
+layer Spiral Points points: 440 sum 7.9225 -12.5883 15721.2750 ordered -2.0840 -0.8710 5993.8391 length 4344.5505
+layer Spiral Toolpath: 1 objects
+layer Spiral Toolpath curves: 440 sum 7.9225 -12.5883 15721.2750 ordered 10.0245 -11.7459 9763.1661 length 4344.5505
+[L-shape: layer, zigzag bracing, flipped]
+layers: 20
+toolpath points: 2520 sum -20849.5867 -21844.7349 47905.2000 ordered -10543.5846 -10515.2991 32341.1050 length 16437.2953
+frames: 2520 sum -20849.5867 -21844.7349 47905.2000 ordered -10543.5846 -10515.2991 32341.1050 length 16437.2953
+frames directions: 5040 sum 28.8825 10.1678 0.0000 ordered 25.8457 16.0284 0.0000 length 7111.3666
+skirt frames: 46 sum -300.0000 -300.0000 0.4600 ordered -226.1180 219.2391 0.2350 length 432.8571
+skirt frames directions: 92 sum 0.0000 0.0000 46.0000 ordered 6.6522 0.1522 23.5000 length 128.6934
+base frames: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+base frames directions: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+contours: 160 sum 1200.0000 -828.5714 3041.6000 ordered 611.2500 -401.8750 2062.3050 length 6838.0000
+base contours: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+infill: 0 sum 0.0000 0.0000 0.0000 ordered 0.0000 0.0000 0.0000 length 0.0000
+analysis Clay: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 0 2800 0
+analysis Robot: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 2549 978 0
+analysis Both: 1 meshes 14 vertices 6 faces sum -196.6667 -189.6000 280.0000 colors 2549 978 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 2566
+sent positions: 2566 sum -21149.5867 -22144.7349 47905.6600 ordered -10732.3911 -10714.4687 32620.1226 length 16888.1802
+sent directions: 2566 sum 0.0000 0.0000 2566.0000 ordered 0.0000 0.0000 1283.5000 length 0.0000
+layer Bracing Toolpath: 20 objects
+layer Bracing Toolpath curves: 2400 sum -19908.5714 -21418.5714 45624.0000 ordered -10142.7682 -10066.0521 14841.5050 length 18256.7007
+layer Build Volume: 12 objects
+layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
+layer Outer Toolpath: 20 objects
+layer Outer Toolpath curves: 160 sum 1200.0000 -828.5714 3041.6000 ordered 611.2500 -401.8750 998.3050 length 6838.0000
+layer Print Position: 3 objects
+layer Print Position curves: 6 sum 20.0000 20.0000 20.0000 ordered 20.0000 13.3333 6.6667 length 100.0000
+layer Skirt: 1 objects
+layer Skirt curves: 8 sum 120.0000 -11.4286 0.0800 ordered 82.5000 23.5714 0.0450 length 460.0000
+[cylinder: layer, wave bracing]
+layers: 30
+toolpath points: 3420 sum 1542.1034 -28.6275 119734.2000 ordered 751.0683 -415.7099 76965.6050 length 18394.2337
+frames: 3420 sum 1542.1034 -28.6275 119734.2000 ordered 751.0683 -415.7099 76965.6050 length 18394.2337
+frames directions: 6840 sum -22.9953 17.8705 0.0000 ordered -1.4667 18.0295 0.0000 length 8934.4666
+skirt frames: 35 sum 0.0000 0.0000 0.0000 ordered -27.5000 -305.5500 0.0000 length 335.2510
+skirt frames directions: 70 sum 0.0000 0.0000 35.0000 ordered 5.5555 -0.5000 18.0000 length 97.5807
+base frames: 186 sum -12.7279 38.1838 372.0000 ordered -48.8022 52.2608 269.6667 length 4658.1277
+base frames directions: 372 sum -11.8982 28.5185 186.0000 ordered -5.6117 15.7434 93.5000 length 524.6732
+contours: 270 sum 1200.0000 0.0000 9452.7000 ordered 602.2222 -53.3333 6092.3550 length 9658.0000
+base contours: 27 sum 120.0000 0.0000 54.0000 ordered 62.2222 -53.3333 40.0000 length 964.0000
+infill: 108 sum -12.7279 38.1838 216.0000 ordered -63.4755 190.5807 157.0000 length 3782.9408
+analysis Clay: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 20910 19600 0
+analysis Robot: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 44625 1711 0
+analysis Both: 1 meshes 180 vertices 154 faces sum 80.8453 -8.1799 5400.0000 colors 45135 940 0
+sent feed_rate: 100
+sent travel_speed: 10
+sent spindle_speed: 500
+sent nozzle_tool: T10
+sent layer_height: 2
+sent point_count: 3641
+sent positions: 3641 sum 1529.3755 9.5563 120106.2000 ordered 796.2025 -392.1153 79578.9083 length 23481.9923
+sent directions: 3641 sum 0.0000 0.0000 3641.0000 ordered 0.0000 0.0000 1821.0000 length 0.0000
+layer Base Contour: 3 objects
+layer Base Contour curves: 27 sum 120.0000 0.0000 54.0000 ordered 62.2222 -53.3333 16.0000 length 964.0000
+layer Base Infill: 3 objects
+layer Base Infill curves: 108 sum -12.7279 38.1838 216.0000 ordered -63.4755 190.5807 61.0000 length 3782.9408
+layer Bracing Toolpath: 30 objects
+layer Bracing Toolpath curves: 21630 sum 1132.5000 0.0000 757266.3000 ordered 566.2762 -3919.1785 270620.8217 length 26320.4388
 layer Build Volume: 12 objects
 layer Build Volume curves: 24 sum 0.0000 0.0000 12000.0000 ordered 133.3333 -266.6667 5000.0000 length 15374.1240
 layer Outer Toolpath: 30 objects

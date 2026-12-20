@@ -16,6 +16,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using CCL_Clay3DP.Analysis;
 using CCL_Clay3DP.Models;
 using CCL_Clay3DP.Settings;
 using CCL_Clay3DP.UI.Controls;
@@ -48,6 +49,7 @@ namespace CCL_Clay3DP.RhinoTests
             if (group == Groups[0])
             {
                 SendOnlyWhatMatches();
+                BuildVolumeLimits();
                 EditedPart();
                 RunAllOnlySendsThePickedPart();
                 Summary();
@@ -113,6 +115,26 @@ namespace CCL_Clay3DP.RhinoTests
                 _check.Equal("part too tall: told",
                     "Send blocked — toolpath out of bounds", panel.Messages.LastOrDefault());
             }
+        }
+
+        // Rounding must not block a part; anything the robot could notice must.
+        private static void BuildVolumeLimits()
+        {
+            var volume = new BuildVolumeSettings { Width = 400, Depth = 300, Height = 500 };
+            var low = new Point3d(-200, -150, 0);
+            var high = new Point3d(200, 150, 500);
+            bool Blocked(Point3d min, Point3d max) =>
+                BuildVolumeCheck.Check(new BoundingBox(min, max), volume).HasOverflow;
+
+            _check.True("exactly full: fits", !Blocked(low, high));
+            foreach (var axis in new[] { Vector3d.XAxis, Vector3d.YAxis, Vector3d.ZAxis })
+                foreach (var (beyond, blocked) in new[] { (1e-18, false), (0.009, false), (0.011, true), (5.0, true) })
+                {
+                    _check.Equal($"{beyond} mm below the minimum along {axis}: blocked",
+                        blocked, Blocked(low - axis * beyond, high));
+                    _check.Equal($"{beyond} mm above the maximum along {axis}: blocked",
+                        blocked, Blocked(low, high + axis * beyond));
+                }
         }
 
         // Rhino does not report edits in a document without a window, so this

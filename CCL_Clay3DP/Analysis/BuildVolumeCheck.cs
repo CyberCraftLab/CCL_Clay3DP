@@ -28,11 +28,14 @@ namespace CCL_Clay3DP.Analysis
     /// </summary>
     public static class BuildVolumeCheck
     {
+        // Rounding puts points up to a tiny fraction of a millimetre outside,
+        // mostly below the build plate, where every print starts.
+        private const double ToleranceMm = 0.01;
+
         /// <summary>
         /// Per-axis overflow distances (mm). A value > 0 means the bbox
-        /// extends beyond the build volume on that side. Z min is implicit
-        /// (the build plate at Z=0) — we only flag Z if the top exceeds
-        /// the configured Height.
+        /// extends beyond the build volume on that side, by more than
+        /// rounding. The lower Z limit is the build plate at Z=0.
         /// </summary>
         public class Overflow
         {
@@ -75,14 +78,17 @@ namespace CCL_Clay3DP.Analysis
             var o = new Overflow();
             if (!bbox.IsValid || volume == null) return o;
 
-            if (bbox.Min.X < volume.XMin) o.XMinUnder = volume.XMin - bbox.Min.X;
-            if (bbox.Max.X > volume.XMax) o.XMaxOver  = bbox.Max.X - volume.XMax;
-            if (bbox.Min.Y < volume.YMin) o.YMinUnder = volume.YMin - bbox.Min.Y;
-            if (bbox.Max.Y > volume.YMax) o.YMaxOver  = bbox.Max.Y - volume.YMax;
-            if (bbox.Min.Z < 0.0)         o.ZMinUnder = -bbox.Min.Z;
-            if (bbox.Max.Z > volume.Height) o.ZMaxOver = bbox.Max.Z - volume.Height;
+            o.XMinUnder = Beyond(volume.XMin - bbox.Min.X);
+            o.XMaxOver  = Beyond(bbox.Max.X - volume.XMax);
+            o.YMinUnder = Beyond(volume.YMin - bbox.Min.Y);
+            o.YMaxOver  = Beyond(bbox.Max.Y - volume.YMax);
+            o.ZMinUnder = Beyond(-bbox.Min.Z);
+            o.ZMaxOver  = Beyond(bbox.Max.Z - volume.Height);
             return o;
         }
+
+        private static double Beyond(double distance) =>
+            distance > ToleranceMm ? distance : 0.0;
 
         /// <summary>
         /// Bounding box of every robot-visited point in the result —
