@@ -24,9 +24,7 @@ namespace CCL_Clay3DP.Settings
     {
         private readonly PipelineSettings _settings;
 
-        // Clay fields. MinLayerBondRatio is no longer exposed in the
-        // dialog (Issue #16) but the model field stays — the printability
-        // analyzer still reads it. Presets supply per-clay defaults.
+        // Clay fields. Presets supply per-clay defaults.
         private DropDown _presetDropDown;
         private NumericStepper _beadDiameter;
         private NumericStepper _maxOverhang;
@@ -675,10 +673,6 @@ namespace CCL_Clay3DP.Settings
             _beadDiameter.Value = preset.BeadDiameter;
             _maxOverhang.Value = preset.MaxOverhangAngle;
             _materialDensity.Value = preset.MaterialDensity;
-            // Preset's MinLayerBondRatio still applied to the underlying
-            // settings via _settings.Clay (PrintabilityAnalyzer reads it),
-            // but no longer surfaced in the dialog — write straight in.
-            _settings.Clay.MinLayerBondRatio = preset.MinLayerBondRatio;
         }
 
         /// <summary>

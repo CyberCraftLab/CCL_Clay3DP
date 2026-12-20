@@ -12,9 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
-
 namespace CCL_Clay3DP.Models
 {
     public class ClayMaterialSettings
@@ -22,7 +19,6 @@ namespace CCL_Clay3DP.Models
         public string PresetName { get; set; } = "Stoneware";
         public double BeadDiameter { get; set; } = 3.0;
         public double MaxOverhangAngle { get; set; } = 20.0;
-        public double MinLayerBondRatio { get; set; } = 0.5;
         public double MaterialDensity { get; set; } = 2.2;
 
         // Water added during clay prep, as percentage of dry clay mass
@@ -48,7 +44,6 @@ namespace CCL_Clay3DP.Models
                 PresetName = PresetName,
                 BeadDiameter = BeadDiameter,
                 MaxOverhangAngle = MaxOverhangAngle,
-                MinLayerBondRatio = MinLayerBondRatio,
                 MaterialDensity = MaterialDensity,
                 WaterPercent = WaterPercent,
                 EnableShrinkageCompensation = EnableShrinkageCompensation,

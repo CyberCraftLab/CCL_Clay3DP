@@ -20,13 +20,6 @@ using Rhino.Geometry;
 
 namespace CCL_Clay3DP.Models
 {
-    public enum SliceMode
-    {
-        Vase,
-        Tilted,
-        Freeform,
-    }
-
     public class GeometrySelection
     {
         public Brep Brep { get; set; }
@@ -159,5 +152,4 @@ namespace CCL_Clay3DP.Models
         // Cartesian-Z behavior preserved for existing workflows.
         public bool SpiralFollowsCurveNormal { get; set; } = false;
     }
-
 }

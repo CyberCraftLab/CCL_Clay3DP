@@ -381,7 +381,6 @@ namespace CCL_Clay3DP.UI
             _settings.Clay.BeadDiameter = preset.BeadDiameter;
             _settings.Clay.MaxOverhangAngle = preset.MaxOverhangAngle;
             _settings.Clay.MaterialDensity = preset.MaterialDensity;
-            _settings.Clay.MinLayerBondRatio = preset.MinLayerBondRatio;
             RefreshMaterialCard();
             SetStatus($"Preset set to {preset.PresetName}");
         }
@@ -2917,15 +2916,6 @@ namespace CCL_Clay3DP.UI
         private void SetDetail(int frames, int issues)
         {
             _console?.AddLine($"frames {frames}  ·  issues {issues}", CciConsole.LineKind.Success);
-        }
-    }
-
-    internal class Divider : Panel
-    {
-        public Divider()
-        {
-            Height = 1;
-            BackgroundColor = Colors.Gray;
         }
     }
 }

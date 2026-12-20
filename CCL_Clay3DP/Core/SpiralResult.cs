@@ -17,14 +17,14 @@ using Rhino.Geometry;
 
 namespace CCL_Clay3DP.Core
 {
+    /// <summary>Output of one slice (any mode): the part's toolpath plus the
+    /// skirt and base printed before it.</summary>
     public class SpiralResult
     {
         public List<Point3d> ToolpathPoints { get; set; } = new List<Point3d>();
         public List<Plane> Frames { get; set; } = new List<Plane>();
         public Curve SpiralCurve { get; set; }
         public List<Curve> Contours { get; set; } = new List<Curve>();
-        public Curve AxisCurve { get; set; }
-        public double TotalHeight { get; set; }
         public int LayerCount { get; set; }
 
         // Skirt loop (Issue #8). The robot prints the skirt first, then
