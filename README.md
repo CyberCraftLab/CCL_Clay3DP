@@ -39,7 +39,7 @@ configuration in RoboDK.
 > robot, TCP naming, post processor, or extruder, expect to rewrite
 > the bits of `RoboDK/RoboDKSubprocess.cs` and
 > `Models/RobotSettings.cs` that hard-code CCL's station topology —
-> the core spiral slicer, printability analyzer, and plugin
+> the core spiral slicer, printability heatmap, and plugin
 > scaffolding should all carry over unchanged.
 >
 > Contributions, forks, and questions are welcome. Credit back to
@@ -75,7 +75,7 @@ configuration in RoboDK.
    share the same frame of reference. Move is undoable with Ctrl+Z.
 4. **Printability analysis** — colors the geometry mesh in the viewport
    with a red-yellow-green heatmap showing where clay printing is at risk
-   (overhang angles, layer bond, robot wrist velocity). Works in every
+   (overhang angles, robot wrist velocity). Works in every
    mode; three channels (Clay, Robot, Both) all render to the mesh.
 5. **Preview Clay Model** — renders whichever toolpath curves exist
    (`Spiral Toolpath` / `Outer Toolpath` / `Bracing Toolpath` / `Skirt`)
@@ -91,7 +91,7 @@ configuration in RoboDK.
    station, adds the toolpath (skirt + part as one continuous curve)
    as a Curve Follow object under the build plate, links it to the
    `3DP_Template` machining project, and regenerates the robot
-   program using the CYARC KUKA post processor.
+   program using the CCL KUKA post processor.
 
 **Workflow gating.** The Settings form is the first thing the user must
 interact with; all other workflow controls (the 01 / 02 / 03 steps, preset chips, mode switch, Run all, Preview clay)
@@ -110,12 +110,15 @@ versioning lab configurations and sharing between machines.
 ## Repository layout
 
 ```
-3DP/                          Repository root
+CCL_Clay3DP/                  Repository root
 ├─ CCL_Clay3DP/               C# Rhino 8 plugin source (the main product)
 ├─ PostProcessor/             KUKA CNC ISG post processor (copy into RoboDK)
 ├─ robodk_station/            RoboDK station template (3DP_v0.4.rdk)
 │                                + bundled RoboDK app config (settings.ini,
 │                                layout6.0.1.ini) for matching the CCL UI
+├─ docs/                      Panel redesign handoff
+├─ ARCHITECTURE.md            How the code fits together
+├─ CHANGELOG.md               What changed per release
 ├─ 3DP.sln                    Visual Studio solution
 ├─ LICENSE                    Apache License 2.0
 ├─ NOTICE                     Third-party attributions
@@ -126,48 +129,44 @@ versioning lab configurations and sharing between machines.
 
 ```
 CCL_Clay3DP/
-├─ CCL_Clay3DP.csproj           .NET Framework 4.8 build config
+├─ CCL_Clay3DP.csproj           .NET Framework 4.8 build config (plugin version)
 ├─ CCL_Clay3DPPluginInfo.cs     Plugin + panel registration
 ├─ CC-logo/                     CyberCraft signet logo (embedded resource)
-├─ G-Code_Proofing/             Reference .nc output used to validate posts
-├─ Commands/
-│  └─ CCL_Clay3DPCommand.cs     Rhino command that toggles the panel
+├─ Commands/                    `CCL_Clay3DP` (panel) and `CciGallery` (controls)
 ├─ UI/
-│  ├─ CCL_Clay3DPPanel.cs       Dockable Eto.Forms panel
-│  └─ PluginIcon.cs              Loads the CC logo as the panel-tab icon
+│  ├─ CCL_Clay3DPPanel.cs       Dockable panel: layout and workflow
+│  ├─ BuildVolumeDialog.cs      Build-volume pop-ups
+│  ├─ CciTheme.cs, Controls/    Look and custom-drawn controls
+│  └─ PluginIcon.cs             CC logo as tab icon and header image
 ├─ Settings/
-│  ├─ SettingsDialog.cs          Eto.Forms settings window
-│  └─ SettingsManager.cs         JSON persistence to %APPDATA% (with legacy migration)
-├─ Models/
-│  ├─ ClayMaterialSettings.cs    Bead diameter, overhang, density
-│  ├─ ClayPresets.cs             Porcelain / Stoneware / Earthenware
-│  ├─ RobotSettings.cs           Feed/travel speed, spindle, tilt, nozzle tool
-│  ├─ Parameters.cs              Helix + height + build-volume + selection objects
-│  └─ PipelineSettings.cs        Top-level settings aggregate
+│  ├─ SettingsDialog.cs         Eto.Forms settings window
+│  └─ SettingsManager.cs        JSON persistence to %APPDATA% (with legacy migration)
+├─ Models/                      Settings, clay presets, bead width, picked geometry
 ├─ Core/
-│  ├─ ContourSlicer.cs           Horizontal-plane contour extraction
-│  ├─ SpiralInterpolator.cs      Seam-aligned spiral between contours
-│  ├─ FrameComputer.cs           Tool frames (outward surface normal)
-│  ├─ SkirtBuilder.cs            Lowest-contour outward 15 mm skirt loop +
-│  │                              uniform-arclength frame sampler with +Z normal
-│  ├─ GeometryCurvature.cs       Ruled-surface gate for Outer Wall Bracing
-│  ├─ GeometrySelector.cs        Brep/Mesh picker
-│  └─ ThinwallSpiralResult.cs    Container for slicer output (incl. skirt)
+│  ├─ ContourSlicer.cs          Horizontal-plane contour extraction
+│  ├─ SpiralInterpolator.cs     Seam-aligned spiral between contours
+│  ├─ LayerToolpath.cs          Points and frames for Layer mode
+│  ├─ FrameComputer.cs          Tool frames (outward surface normal)
+│  ├─ FlatFrames.cs             +Z tool frames for skirt and base
+│  ├─ SeamAlignment.cs          Same start point on every layer
+│  ├─ SkirtBuilder.cs           15 mm outward skirt loop
+│  ├─ BaseBuilder.cs, InfillGenerator.cs   Optional base layers
+│  ├─ GeometryCurvature.cs      Ruled-surface gate for Outer Wall Bracing
+│  ├─ GeometrySelector.cs       Brep/Mesh picker
+│  └─ SpiralResult.cs           Output of one slice
+├─ Zigzag/ZigzagGenerator.cs    Outer Wall Bracing: triangle or cosine wave
 ├─ Analysis/
-│  ├─ PrintabilityAnalyzer.cs    Per-frame score (overhang, bond, curv, wrist)
-│  ├─ PrintabilityResult.cs      Score container + issue report
-│  └─ HeatmapDisplay.cs          Vertex-colored mesh overlay in viewport
-├─ Zigzag/
-│  └─ ZigzagGenerator.cs         Outer Wall Bracing generators: triangle-wave
-│                                weave (BuildSingleContour) or smooth cosine
-│                                (BuildSinusoidalSingleContour). Both anchor
-│                                to an inward in-plane projection, apply a
-│                                half-bead kiss offset (Issue #11), and the
-│                                zigzag adds hairpin trim for concave geometry
+│  ├─ HeatmapDisplay.cs         Vertex-colored mesh overlay in viewport
+│  ├─ AnalysisChannel.cs        Clay / Robot / Combined
+│  └─ BuildVolumeCheck.cs       Does the part / toolpath fit the cell?
+├─ Baking/
+│  ├─ GeneratedLayers.cs        Names and clearing of the `3DP::` layers
+│  ├─ ToolpathBaker.cs          Adds toolpaths and markers to the document
+│  └─ ClayPreview.cs            Preview Clay bead meshes
 └─ RoboDK/
-   ├─ FrameSerializer.cs         Frames + settings → temp JSON
-   └─ RoboDKSubprocess.cs        Generates & runs Python 3 script via RoboDK's
-                                 embedded interpreter
+   ├─ FrameSerializer.cs        Frames + settings → temp JSON
+   └─ RoboDKSubprocess.cs       Generates & runs Python 3 script via RoboDK's
+                                embedded interpreter
 ```
 
 ### Rhino layers produced
@@ -185,6 +184,8 @@ settings) removes the others on the next Slice.
 | `3DP::Bracing Outer Points` | Sample points on outer wall (Layer + Bracing) | no |
 | `3DP::Bracing Inner Points` | Sample points on inward projection (Layer + Bracing) | no |
 | `3DP::Skirt` | Outward-offset skirt loop, 15 mm from lowest contour (always) | yes |
+| `3DP::Base Contour` | Outline of each base layer (Base enabled) | yes |
+| `3DP::Base Infill` | Cross-hatch infill of each base layer (Base enabled) | yes |
 | `3DP::Build Volume` | Wireframe box of the printable cell envelope (always) | yes |
 | `3DP::Print Position` | RGB axis cross at world origin (always) | yes |
 | `3DP::Clay Model` | Mesh-bead visualization (any mode, Preview Clay Model button) | yes |
@@ -308,7 +309,8 @@ Rhino via `_PlugInManager → Install…`.
    Settings. `CciGallery` opens a preview of every panel control.
 2. Click **Settings** to configure:
    - **Clay material**: preset (Porcelain / Stoneware / Earthenware) or
-     custom bead diameter, max overhang, bond ratio, density.
+     custom bead diameter, max overhang, density; water %; shrinkage
+     compensation.
    - **Toolpath**: Spiral Slice (vase mode) or Layer Slice; Outer Wall
      Bracing (Layer mode only, ruled-geometry only); Bracing contact
      points (4–500, independent of Frame spacing); Sinusoidal bracing
@@ -317,8 +319,8 @@ Rhino via `_PlugInManager → Install…`.
      between toolpath frames — Issue #22); CCW/CW direction.
    - **Robot / printer**: feed rate (mm/s), travel speed, spindle S
      value, nozzle tool (T10/T11/T12), RoboDK paths.
-   - **Build Volume (mm)**: X min/max, Y min/max, Z height of the cell
-     envelope (defaults match CCL-ALTAR-01).
+   - **Build Volume (mm)**: width × depth × height of the cell envelope,
+     centered on the origin (defaults match CCL-ALTAR-01).
    - `Import…` / `Export…` round-trip the whole config to a JSON file.
 3. In **01 Slice**, click **Pick geometry & slice** — pick a Brep/Mesh in Rhino. The plugin moves
    the picked geometry to origin (undoable with `Ctrl+Z`), then
@@ -352,7 +354,7 @@ once:
 - Reference = one of `T10` / `T11` / `T12` (the plugin overrides this per run)
 - Algorithm = `Robot holds object`
 - `Aproach/Retract each curve` unchecked (the plugin enforces this anyway)
-- Post processor set to the custom CYARC KUKA CNC post
+- Post processor set to the custom CCL KUKA CNC post
 
 Save the station. From then on, the plugin manages everything
 programmatically via the `Machining` and `ProgEvents` param dicts.
@@ -431,7 +433,7 @@ most likely to need rewiring are:
 | `Settings/SettingsDialog.cs` | Nozzle dropdown options (`T10`/`T11`/`T12`) |
 | Your copy of the KUKA post processor | G-code style, tool-change command syntax, spindle command mapping |
 
-The **slicer** (`Core/`), the **printability analyzer**
+The **slicer** (`Core/`), the **printability heatmap**
 (`Analysis/`), and the plugin scaffolding (`UI/`, `Settings/`,
 `Commands/`) are generic and should run on any Rhino 8 install
 without changes.

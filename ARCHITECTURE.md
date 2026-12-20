@@ -15,9 +15,10 @@ CCL_Clay3DP/
 │   ├── CCL_Clay3DPCommand.cs      # `CCL_Clay3DP` — shows the dock panel
 │   └── CciGalleryCommand.cs       # `CciGallery` — preview window for every Cci control
 ├── UI/
-│   ├── CCL_Clay3DPPanel.cs        # The dockable panel — layout + every workflow handler lives here
+│   ├── CCL_Clay3DPPanel.cs        # The dockable panel — layout + the workflow handlers (RunPipeline etc.)
+│   ├── BuildVolumeDialog.cs       # Build-volume pop-ups + CenterOnActiveScreen for every popup
 │   ├── CciTheme.cs                # CCI design tokens: colours, fonts (cached), spacing, hairline pens
-│   ├── PluginIcon.cs              # Panel/tab icon from the embedded CyberCraft logo
+│   ├── PluginIcon.cs              # Embedded CyberCraft logo: panel/tab icon + header image
 │   └── Controls/                  # Custom-drawn Eto Drawables (no stock controls in the panel)
 │       ├── CciDraw.cs             # Text measuring + manual letter-spacing helpers
 │       ├── CciButton.cs, CciSegmented.cs, CciCard.cs
@@ -46,12 +47,18 @@ CCL_Clay3DP/
 │   ├── SkirtBuilder.cs            # Bottom contour + offset → skirt curve + frames
 │   ├── BaseBuilder.cs             # Multi-layer raft under the part (Issue #10)
 │   ├── InfillGenerator.cs         # ±45° cross-hatch infill for base layers
-│   └── ThinwallSpiralResult.cs    # SpiralResult — the cached output of one slice
+│   ├── LayerToolpath.cs           # Layer mode: curve → spaced points → frames
+│   ├── FlatFrames.cs              # +Z frames along skirt / base curves
+│   ├── SeamAlignment.cs           # Same start point on every layer
+│   └── SpiralResult.cs            # The cached output of one slice (both modes)
 ├── Analysis/
-│   ├── PrintabilityAnalyzer.cs    # Per-frame scoring (overhang, bond, curvature, taper, wrist)
-│   ├── PrintabilityResult.cs      # FrameScore, AnalysisChannel enum, PrintabilityResult
-│   ├── HeatmapDisplay.cs          # Visualizes per-frame scores on the geometry mesh
+│   ├── AnalysisChannel.cs         # Clay / Robot / Combined
+│   ├── HeatmapDisplay.cs          # Scores mesh vertices (overhang, wrist velocity) and colours the mesh
 │   └── BuildVolumeCheck.cs        # Slice 2d — bbox vs build volume overflow detection
+├── Baking/                         # Everything that writes to the Rhino document
+│   ├── GeneratedLayers.cs         # The `3DP::` layer names; create, find, clear
+│   ├── ToolpathBaker.cs           # Toolpaths, skirt, base, bracing, markers, build volume
+│   └── ClayPreview.cs             # Preview clay: bead tubes + clay render material
 ├── RoboDK/
 │   ├── FrameSerializer.cs         # SpiralResult.Frames → JSON for the Python script
 │   └── RoboDKSubprocess.cs        # Runs the Python script via cmd.exe; Python connects to RoboDK
@@ -74,6 +81,7 @@ graph TD
     RoboDKLayer[RoboDK/]
     CoreLayer[Core/]
     ZigzagLayer[Zigzag/]
+    BakingLayer[Baking/]
     ModelsLayer[Models/]
 
     Commands --> UI
@@ -81,10 +89,16 @@ graph TD
     UI --> AnalysisLayer
     UI --> RoboDKLayer
     UI --> CoreLayer
+    UI --> BakingLayer
     UI --> ZigzagLayer
     UI --> ModelsLayer
 
     SettingsLayer --> ModelsLayer
+    SettingsLayer --> UI
+    BakingLayer --> CoreLayer
+    BakingLayer --> ZigzagLayer
+    BakingLayer --> ModelsLayer
+    AnalysisLayer --> BakingLayer
     AnalysisLayer --> CoreLayer
     AnalysisLayer --> ModelsLayer
     RoboDKLayer --> ModelsLayer
@@ -93,7 +107,7 @@ graph TD
     ZigzagLayer --> ModelsLayer
 ```
 
-**Models has no dependencies** — it's the leaf. Anything circular here is a bug.
+**Models has no dependencies** — it's the leaf. The one two-way link is UI ↔ Settings: the panel opens the dialog, and the dialog takes its logo from `UI/PluginIcon`. Anything else circular is a bug.
 
 ---
 
@@ -180,16 +194,16 @@ flowchart TD
     BracingGate -->|yes| RejectBracing([popup: bracing not permitted])
     BracingGate -->|no| Reset[_lastSliceOutOfBounds = false]
 
-    Reset --> Clear[ClearGeneratedContent<br/>_lastResult = null]
+    Reset --> Clear[GeneratedLayers.ClearAll<br/>_lastResult = null]
     Clear --> Translate[Auto-translate to origin<br/>doc.Objects.Transform inside<br/>_suppressGeometryChangeRebuild guard]
     Translate --> CacheRaw[_lastRawGeometry =<br/>post-translate selection]
     CacheRaw --> Shrink{Shrinkage enabled?}
     Shrink -->|yes| ApplyScale[Transform.Scale about Point3d.Origin<br/>factor = 1 / 1−pct/100]
     Shrink -->|no| Bake
-    ApplyScale --> Bake[BakePrintPositionMarker<br/>BakeBuildVolume]
+    ApplyScale --> Bake[ToolpathBaker:<br/>print-position marker + build volume]
     Bake --> Status[SetStatus: translation + scale note]
     Status --> PreCheck[BuildVolumeCheck pre-slice<br/>geometry bbox]
-    PreCheck -->|HasOverflow| PrePopup{ConfirmPreSliceBuildVolumeOverflow}
+    PreCheck -->|HasOverflow| PrePopup{BuildVolumeDialog.ConfirmSlice}
     PrePopup -->|Cancel| Cancel2([slice cancelled])
     PrePopup -->|Continue Anyway| ModeChoice
     PreCheck -->|fits| ModeChoice
@@ -199,7 +213,7 @@ flowchart TD
     RunSliceAndBake --> PostCheck
     RunLayerSlice --> PostCheck
     PostCheck[BuildVolumeCheck post-slice<br/>FrameStreamBoundingBox<br/>skirt + base + part frames]
-    PostCheck -->|HasOverflow| ArmFlag[_lastSliceOutOfBounds = true<br/>NotifyPostSliceBuildVolumeOverflow popup]
+    PostCheck -->|HasOverflow| ArmFlag[_lastSliceOutOfBounds = true<br/>BuildVolumeDialog.NotifySendBlocked]
     PostCheck -->|fits| Done([slice complete])
     ArmFlag --> Done2([baked but Send blocked])
 ```
@@ -210,16 +224,16 @@ flowchart TD
 flowchart TD
     Start[RunSliceAndBake input:<br/>scaled GeometrySelection]
     Start --> Base{Base enabled?<br/>BaseSettings.EnableBase}
-    Base -->|yes| BuildBase[PrepareBaseGeometry<br/>shifts working geometry up<br/>by N x LayerHeight]
+    Base -->|yes| BuildBase[BaseBuilder.BuildUnder<br/>part copy raised<br/>by N x LayerHeight]
     Base -->|no| Working[working = original]
     BuildBase --> Working
-    Working --> SliceContours[ContourSlicer.SliceBrep / SliceMesh<br/>at layer Z's]
+    Working --> SliceContours[ContourSlicer.Slice<br/>at layer Z's]
     SliceContours --> Spiral[SpiralInterpolator.Interpolate<br/>re-slice at 0.5 mm, walk by arc length<br/>at FrameSpacingMm, pitch = LayerHeight]
     Spiral --> Frames[FrameComputer.ComputeFrames<br/>points + outward surface normal]
     Frames --> SpiralCurve[SpiralInterpolator.CreateSpiralCurve]
     SpiralCurve --> Store[Store SpiralResult:<br/>ToolpathPoints, Frames, SpiralCurve, Contours]
-    Store --> BakeCurve[BakeResults: bake SpiralCurve to layer<br/>'3DP::Spiral Toolpath']
-    BakeCurve --> Skirt[BakeSkirt + sample SkirtFrames]
+    Store --> BakeCurve[ToolpathBaker.BakeSpiral<br/>'3DP::Spiral Toolpath']
+    BakeCurve --> Skirt[FinishSlice: skirt + base<br/>attached and baked, both modes]
     Skirt --> Done([_lastResult populated])
 ```
 
@@ -312,7 +326,6 @@ classDiagram
         string PresetName
         double BeadDiameter
         double MaxOverhangAngle
-        double MinLayerBondRatio
         double MaterialDensity
         double WaterPercent
         bool EnableShrinkageCompensation
@@ -331,6 +344,7 @@ classDiagram
     }
     class RobotSettings {
         double FeedRate
+        double TravelSpeed
         double MaxWristAngularVelocity
         double SpindleSpeed
         string NozzleTool
@@ -389,13 +403,14 @@ classDiagram
 | Spiral toolpath generation | `Core/SpiralInterpolator.cs` + `Core/FrameComputer.cs` |
 | Layer mode + bracing | `UI/CCL_Clay3DPPanel.cs` → `RunLayerSlice` + `Zigzag/` |
 | Build volume / part-fits-cell logic | `Analysis/BuildVolumeCheck.cs` + post-slice block in `OnSliceClick` |
-| Heatmap colors | `Analysis/HeatmapDisplay.cs` (the per-frame scoring is in `Analysis/PrintabilityAnalyzer.cs` but only `HeatmapDisplay` calls it currently) |
+| Generated Rhino layers, baked objects, clay preview | `Baking/` |
+| Heatmap colors | `Analysis/HeatmapDisplay.cs` — scoring and colours |
 | RoboDK send / launch issues | `RoboDK/RoboDKSubprocess.cs` (Python script generator) + `UI/CCL_Clay3DPPanel.cs` → `PerformSendToRoboDK` |
 | Status messages / console | `UI/CCL_Clay3DPPanel.cs` → `SetStatus`, `SetDetail`, `WithTranslationNote`; drawing in `UI/Controls/CciConsole.cs` |
 | Panel layout, rail states, preset chips / mode switch | `UI/CCL_Clay3DPPanel.cs` → `BuildUI`, `BuildHeader`, `BuildRail`, `ApplyReviewedState`, `RefreshFromSettings` |
 | Look of a control (colour, font, spacing) | `UI/CciTheme.cs` first, then the control in `UI/Controls/`; check it in `CciGallery` |
 | Version shown in the panel | `CCL_Clay3DP.csproj` `<Version>` (read by `CciBadge.ForPluginVersion`) |
-| Toolpath spacing / seams | `Core/SpiralInterpolator.cs` (spiral), `AddCurvePoints` in the panel (layer mode), `Core/SkirtBuilder.cs` + `Core/BaseBuilder.cs` |
+| Toolpath spacing / seams | `Core/SpiralInterpolator.cs` (spiral), `Core/LayerToolpath.cs` (layer mode), `Core/FlatFrames.cs` (skirt + base) |
 | Bracing shape / contact count / offset | `Zigzag/ZigzagGenerator.cs` + `Models/ClayBeadGeometry.cs` |
 | G-code: HSC, extruder on/off timing, retracts | `PostProcessor/KUKA_CNC_2_1_ISG_CCL_3DP_WIP_MS_S_INT_HSC_WAIT_S_DELAY.py` (then copy it into RoboDK's `Posts\`) |
 
