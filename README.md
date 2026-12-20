@@ -118,6 +118,8 @@ CCL_Clay3DP/                  Repository root
 ├─ robodk_station/            RoboDK station template (3DP_v0.4.rdk)
 │                                + bundled RoboDK app config (settings.ini,
 │                                layout6.0.1.ini) for matching the CCL UI
+├─ Tests/                     Tests that run without Rhino
+├─ RhinoTests/                Checks that run in Rhino 8, with saved toolpaths
 ├─ docs/                      Panel redesign handoff
 ├─ ARCHITECTURE.md            How the code fits together
 ├─ CHANGELOG.md               What changed per release
@@ -310,6 +312,22 @@ dotnet test Tests
 GitHub runs the build, these tests and a syntax check of the post
 processor on every pull request. Slicing is not covered there, because
 it needs Rhino.
+
+The checks that need Rhino 8 and its licence run on your own computer,
+in about 15 seconds:
+
+```bash
+cd RhinoTests
+dotnet run
+```
+
+They slice six parts in 25 ways in hidden Rhinos and compare the
+toolpaths with `toolpaths.txt`, and they go through Send, Run all, the
+mode and preset switches and the Settings window. They use temporary
+settings and never contact RoboDK, so Rhino and RoboDK can stay open.
+
+If you changed the toolpaths on purpose, `dotnet run --accept` saves the
+new ones; check the differences in `toolpaths.txt` before you commit them.
 
 ## Using the plugin
 

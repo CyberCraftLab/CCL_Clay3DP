@@ -32,6 +32,10 @@ jobs:
       - name: Build the plugin
         run: dotnet build CCL_Clay3DP -c Release
 
+      # They can't run here, but they must not stop compiling.
+      - name: Build the Rhino checks
+        run: dotnet build RhinoTests -c Release
+
       - name: Run the tests
         run: dotnet test Tests -c Release
 

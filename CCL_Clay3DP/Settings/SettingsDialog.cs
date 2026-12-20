@@ -942,17 +942,13 @@ namespace CCL_Clay3DP.Settings
         // pending until the user clicks OK.
         private void OnImportClick(object sender, EventArgs e)
         {
-            var ofd = new OpenFileDialog
-            {
-                Title = "Import CCL_Clay3DP Settings",
-            };
-            ofd.Filters.Add(new FileFilter("Settings (*.json)", "*.json"));
-            if (ofd.ShowDialog(this) != DialogResult.Ok) return;
+            string path = AskImportFile();
+            if (path == null) return;
 
             PipelineSettings loaded;
             try
             {
-                loaded = SettingsManager.LoadFrom(ofd.FileName);
+                loaded = SettingsManager.LoadFrom(path);
             }
             catch (Exception ex)
             {
@@ -964,6 +960,17 @@ namespace CCL_Clay3DP.Settings
 
             _settings = loaded;
             LoadValues();
+        }
+
+        /// <summary>Null when the user cancels. Overridden in RhinoTests.</summary>
+        protected virtual string AskImportFile()
+        {
+            var ofd = new OpenFileDialog
+            {
+                Title = "Import CCL_Clay3DP Settings",
+            };
+            ofd.Filters.Add(new FileFilter("Settings (*.json)", "*.json"));
+            return ofd.ShowDialog(this) == DialogResult.Ok ? ofd.FileName : null;
         }
     }
 }

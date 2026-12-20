@@ -442,6 +442,7 @@ classDiagram
 | #11 bracing | `BracingContactPoints`, `SinusoidalBracing`, W/2 "french kiss" offset | Bracing density independent of toolpath density; bead width has one source (`ClayBeadGeometry.ComputeWidth`) |
 | Post processor | Retract lookahead; HSC 0.2 mm / 5° | Retract detection is by feed-rate jump because RoboDK's CNC import has no MoveJ for retracts |
 | CI | `build.yml` on push / PR: build, `dotnet test Tests`, post-processor syntax | Catches mistakes before a version is installed. Only what runs without Rhino; slicing is not covered |
+| Rhino checks | `RhinoTests` runs the real panel in hidden Rhino 8 processes, one per group, and compares toolpaths with `toolpaths.txt` | What GitHub can't test. The panel's questions and the hand-over to RoboDK are `protected virtual`, so `TestPanel` can answer them and never sends |
 | CI | gitleaks workflow on push / PR | Third layer of secret protection alongside GitHub scanning and the local pre-commit hook |
 
 ### v1.2.0-alpha (2026-05-03)
