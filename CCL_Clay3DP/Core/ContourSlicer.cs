@@ -17,21 +17,28 @@ using System.Collections.Generic;
 using System.Linq;
 using Rhino.Geometry;
 using Rhino.Geometry.Intersect;
+using CCL_Clay3DP.Models;
 
 namespace CCL_Clay3DP.Core
 {
+    /// <summary>Cuts geometry into horizontal contours.</summary>
     public static class ContourSlicer
     {
         /// <summary>
-        /// Slice geometry with horizontal planes at the given layer height.
-        /// Returns one closed curve per layer, sorted bottom to top.
-        /// Attempts to cap open Breps before slicing.
+        /// How far above the geometry's lowest point the first slice is taken.
+        /// A slice exactly on the ground plane is tangent to the part and
+        /// returns points or lines instead of a loop.
         /// </summary>
-        public static List<Curve> SliceBrep(Brep brep, double layerHeight,
-            double offsetBottom, double offsetTop,
-            Action<double> progress = null)
+        public const double GroundClearanceMm = 0.01;
+
+        /// <summary>
+        /// Slice the selected Brep or Mesh with horizontal planes at the given
+        /// layer height. Returns one closed curve per layer, bottom to top.
+        /// </summary>
+        public static List<Curve> Slice(GeometrySelection geometry, double layerHeight,
+            double offsetBottom, double offsetTop, Action<double> progress = null)
         {
-            var bbox = brep.GetBoundingBox(true);
+            var bbox = geometry.GetBoundingBox();
             if (!bbox.IsValid)
                 throw new Exception("Cannot compute bounding box for geometry");
 
@@ -42,27 +49,11 @@ namespace CCL_Clay3DP.Core
 
             var contours = new List<Curve>();
             double totalHeight = zMax - zMin;
-
-            // Start slightly above zMin to avoid degenerate tangent slices
-            // at the exact ground plane (point/line instead of loop).
-            // This small offset keeps the spiral starting "at the ground".
-            double z = zMin + 0.01;
-            while (z < zMax)
+            for (double z = zMin + GroundClearanceMm; z < zMax; z += layerHeight)
             {
                 progress?.Invoke((z - zMin) / totalHeight * 0.03); // 0-3%
-
-                var plane = new Plane(new Point3d(0, 0, z), Vector3d.ZAxis);
-                var intersections = Intersection.BrepPlane(brep, plane, 0.001,
-                    out Curve[] curves, out Point3d[] points);
-
-                if (intersections && curves != null && curves.Length > 0)
-                {
-                    var joined = JoinAndPickLargest(curves);
-                    if (joined != null)
-                        contours.Add(joined);
-                }
-
-                z += layerHeight;
+                var contour = SliceAt(geometry, z);
+                if (contour != null) contours.Add(contour);
             }
 
             if (contours.Count < 2)
@@ -73,81 +64,33 @@ namespace CCL_Clay3DP.Core
             return contours;
         }
 
-        /// <summary>
-        /// Slice a mesh with horizontal planes.
-        /// </summary>
-        public static List<Curve> SliceMesh(Mesh mesh, double layerHeight,
-            double offsetBottom, double offsetTop,
-            Action<double> progress = null)
-        {
-            var bbox = mesh.GetBoundingBox(true);
-            if (!bbox.IsValid)
-                throw new Exception("Cannot compute bounding box for mesh");
+        /// <summary>Slice at a single Z and return the longest closed
+        /// contour, or null.</summary>
+        public static Curve SliceAt(GeometrySelection geometry, double z) =>
+            geometry.Brep != null
+                ? SliceBrepAt(geometry.Brep, z)
+                : SliceMeshAt(geometry.Mesh, z);
 
-            double zMin = bbox.Min.Z + offsetBottom;
-            double zMax = bbox.Max.Z - offsetTop;
-            if (zMin >= zMax)
-                throw new Exception("Height offsets leave no sliceable range");
-
-            var contours = new List<Curve>();
-            double totalHeight = zMax - zMin;
-            // Start slightly above zMin to avoid degenerate tangent slices
-            double z = zMin + 0.01;
-
-            while (z < zMax)
-            {
-                progress?.Invoke((z - zMin) / totalHeight * 0.3);
-
-                var plane = new Plane(new Point3d(0, 0, z), Vector3d.ZAxis);
-                var polylines = Intersection.MeshPlane(mesh, plane);
-
-                if (polylines != null && polylines.Length > 0)
-                {
-                    var curves = polylines
-                        .Select(p => (Curve)new PolylineCurve(p))
-                        .ToArray();
-                    var joined = JoinAndPickLargest(curves);
-                    if (joined != null)
-                        contours.Add(joined);
-                }
-
-                z += layerHeight;
-            }
-
-            if (contours.Count < 2)
-                throw new Exception(
-                    $"Only {contours.Count} contour(s) found. Need at least 2. " +
-                    "Check layer height and geometry.");
-
-            return contours;
-        }
-
-        /// <summary>
-        /// Slice a mesh at a single Z and return the longest closed contour, or null.
-        /// Used to pair inner-shell contours to outer-shell contour heights exactly.
-        /// </summary>
         public static Curve SliceMeshAt(Mesh mesh, double z)
         {
             if (mesh == null) return null;
-            var plane = new Plane(new Point3d(0, 0, z), Vector3d.ZAxis);
-            var polylines = Intersection.MeshPlane(mesh, plane);
+            var polylines = Intersection.MeshPlane(mesh, HorizontalPlane(z));
             if (polylines == null || polylines.Length == 0) return null;
-            var curves = polylines.Select(p => (Curve)new PolylineCurve(p)).ToArray();
-            return JoinAndPickLargest(curves);
+            return JoinAndPickLargest(
+                polylines.Select(p => (Curve)new PolylineCurve(p)).ToArray());
         }
 
-        /// <summary>
-        /// Slice a Brep at a single Z and return the longest closed contour, or null.
-        /// </summary>
         public static Curve SliceBrepAt(Brep brep, double z)
         {
             if (brep == null) return null;
-            var plane = new Plane(new Point3d(0, 0, z), Vector3d.ZAxis);
-            bool ok = Intersection.BrepPlane(brep, plane, 0.001,
-                out Curve[] curves, out Point3d[] points);
+            bool ok = Intersection.BrepPlane(brep, HorizontalPlane(z), 0.001,
+                out Curve[] curves, out _);
             if (!ok || curves == null || curves.Length == 0) return null;
             return JoinAndPickLargest(curves);
         }
+
+        private static Plane HorizontalPlane(double z) =>
+            new Plane(new Point3d(0, 0, z), Vector3d.ZAxis);
 
         /// <summary>
         /// Join curve fragments and return the longest closed curve.

@@ -18,210 +18,92 @@ using System.Drawing;
 using Rhino;
 using Rhino.DocObjects;
 using Rhino.Geometry;
+using CCL_Clay3DP.Baking;
+using CCL_Clay3DP.Core;
 using CCL_Clay3DP.Models;
 
 namespace CCL_Clay3DP.Analysis
 {
+    /// <summary>Printability heatmap baked onto the sliced geometry.</summary>
     public static class HeatmapDisplay
     {
-        private const string HeatmapLayerName = "3DP::Heatmap";
+        // Every 10th toolpath point is enough to score a vertex by its
+        // nearest point, and keeps the search fast on long spirals.
+        private const int NearestPointStride = 10;
 
         /// <summary>
-        /// Display clay feasibility directly on the geometry mesh.
-        /// Each vertex is colored by its surface normal vs vertical (overhang).
-        /// This is more accurate than frame-based analysis since it covers
-        /// the entire surface, not just sampled spiral points.
+        /// Color the sliced geometry's mesh by printability, red (risky) to
+        /// green (safe), and bake it on the heatmap layer.
+        ///   Clay     - overhang of the surface itself at each vertex.
+        ///   Robot    - wrist velocity at the toolpath point nearest the vertex.
+        ///   Combined - the worse of the two.
         /// </summary>
-        public static void ShowOnGeometry(
+        public static void Show(
             RhinoDoc doc,
-            Brep brep,
-            Mesh inputMesh,
-            ClayMaterialSettings clay)
-        {
-            ClearHeatmap(doc);
-
-            // Get or create a render mesh from the geometry
-            Mesh mesh;
-            if (inputMesh != null)
-            {
-                mesh = inputMesh.DuplicateMesh();
-            }
-            else if (brep != null)
-            {
-                var meshes = Mesh.CreateFromBrep(brep, MeshingParameters.Default);
-                if (meshes == null || meshes.Length == 0)
-                    return;
-                mesh = new Mesh();
-                foreach (var m in meshes)
-                    mesh.Append(m);
-            }
-            else
-            {
-                return;
-            }
-
-            // Ensure normals are computed
-            mesh.Normals.ComputeNormals();
-
-            // Color each vertex by overhang angle
-            mesh.VertexColors.Clear();
-            for (int i = 0; i < mesh.Vertices.Count; i++)
-            {
-                Vector3d normal = mesh.Normals[i];
-                double score = ScoreVertexOverhang(normal, clay.MaxOverhangAngle);
-                mesh.VertexColors.Add(ScoreToColor(score));
-            }
-
-            int layerIndex = EnsureHeatmapLayer(doc);
-            var attrs = new ObjectAttributes
-            {
-                LayerIndex = layerIndex,
-                Name = "Heatmap (Clay)",
-                ColorSource = ObjectColorSource.ColorFromObject,
-            };
-
-            doc.Objects.AddMesh(mesh, attrs);
-            doc.Views.Redraw();
-        }
-
-        /// <summary>
-        /// Display robot dynamics analysis on the input geometry mesh.
-        /// Each vertex is colored by the robot score at the nearest toolpath
-        /// point. Mirrors ShowOnGeometry's visual but uses robot-side scoring.
-        /// </summary>
-        public static void ShowRobotOnGeometry(
-            RhinoDoc doc,
-            Brep brep,
-            Mesh inputMesh,
-            List<Point3d> toolpathPoints,
-            List<Plane> frames,
-            RobotSettings robot)
-        {
-            ClearHeatmap(doc);
-            if (toolpathPoints == null || frames == null) return;
-
-            Mesh mesh;
-            if (inputMesh != null)
-                mesh = inputMesh.DuplicateMesh();
-            else if (brep != null)
-            {
-                var meshes = Mesh.CreateFromBrep(brep, MeshingParameters.Default);
-                if (meshes == null || meshes.Length == 0) return;
-                mesh = new Mesh();
-                foreach (var m in meshes) mesh.Append(m);
-            }
-            else return;
-
-            mesh.Normals.ComputeNormals();
-            mesh.VertexColors.Clear();
-
-            for (int i = 0; i < mesh.Vertices.Count; i++)
-            {
-                double score = 1.0;
-                Point3d vertPt = mesh.Vertices[i];
-                double minDist = double.MaxValue;
-                int nearest = -1;
-                // Sample every 10th point for speed (mirrors ShowCombined).
-                for (int j = 0; j < toolpathPoints.Count; j += 10)
-                {
-                    double d = vertPt.DistanceToSquared(toolpathPoints[j]);
-                    if (d < minDist)
-                    {
-                        minDist = d;
-                        nearest = j;
-                    }
-                }
-                if (nearest >= 0 && nearest < frames.Count)
-                {
-                    score = ScoreWristVelocity(frames, toolpathPoints, nearest,
-                        robot.FeedRate, robot.MaxWristAngularVelocity);
-                }
-                mesh.VertexColors.Add(ScoreToColor(score));
-            }
-
-            int layerIndex = EnsureHeatmapLayer(doc);
-            var attrs = new ObjectAttributes
-            {
-                LayerIndex = layerIndex,
-                Name = "Heatmap (Robot)",
-                ColorSource = ObjectColorSource.ColorFromObject,
-            };
-
-            doc.Objects.AddMesh(mesh, attrs);
-            doc.Views.Redraw();
-        }
-
-        /// <summary>
-        /// Display combined (worst-of-both) heatmap on the geometry mesh.
-        /// Clay scores come from vertex normals, robot scores from nearest
-        /// toolpath frame; each vertex is colored by the lower of the two.
-        /// </summary>
-        public static void ShowCombined(
-            RhinoDoc doc,
-            Brep brep,
-            Mesh inputMesh,
-            List<Point3d> toolpathPoints,
-            List<Plane> frames,
+            AnalysisChannel channel,
+            GeometrySelection geometry,
+            SpiralResult toolpath,
             ClayMaterialSettings clay,
             RobotSettings robot)
         {
-            ClearHeatmap(doc);
+            GeneratedLayers.ClearObjects(doc, GeneratedLayers.Heatmap);
 
-            Mesh mesh;
-            if (inputMesh != null)
-                mesh = inputMesh.DuplicateMesh();
-            else if (brep != null)
-            {
-                var meshes = Mesh.CreateFromBrep(brep, MeshingParameters.Default);
-                if (meshes == null || meshes.Length == 0) return;
-                mesh = new Mesh();
-                foreach (var m in meshes) mesh.Append(m);
-            }
-            else return;
+            Mesh mesh = CreateMesh(geometry);
+            if (mesh == null) return;
 
             mesh.Normals.ComputeNormals();
             mesh.VertexColors.Clear();
-
             for (int i = 0; i < mesh.Vertices.Count; i++)
             {
-                Vector3d normal = mesh.Normals[i];
-                double clayScore = ScoreVertexOverhang(normal, clay.MaxOverhangAngle);
-
-                // Find nearest toolpath point for robot score
-                double robotScore = 1.0;
-                Point3d vertPt = mesh.Vertices[i];
-                double minDist = double.MaxValue;
-                int nearest = -1;
-                // Sample every 10th point for speed
-                for (int j = 0; j < toolpathPoints.Count; j += 10)
-                {
-                    double d = vertPt.DistanceToSquared(toolpathPoints[j]);
-                    if (d < minDist)
-                    {
-                        minDist = d;
-                        nearest = j;
-                    }
-                }
-                if (nearest >= 0 && nearest < frames.Count)
-                {
-                    robotScore = ScoreWristVelocity(frames, toolpathPoints, nearest,
-                        robot.FeedRate, robot.MaxWristAngularVelocity);
-                }
-
-                double combined = Math.Min(clayScore, robotScore);
-                mesh.VertexColors.Add(ScoreToColor(combined));
+                double score = 1.0;
+                if (channel != AnalysisChannel.Robot)
+                    score = ScoreVertexOverhang(mesh.Normals[i], clay.MaxOverhangAngle);
+                if (channel != AnalysisChannel.Clay)
+                    score = Math.Min(score, ScoreNearestToolpathPoint(
+                        mesh.Vertices[i], toolpath.ToolpathPoints, toolpath.Frames, robot));
+                mesh.VertexColors.Add(ScoreToColor(score));
             }
 
-            int layerIndex = EnsureHeatmapLayer(doc);
             var attrs = new ObjectAttributes
             {
-                LayerIndex = layerIndex,
-                Name = "Heatmap (Combined)",
+                LayerIndex = GeneratedLayers.Ensure(
+                    doc, GeneratedLayers.Heatmap, Color.FromArgb(255, 200, 0)),
+                Name = $"Heatmap ({channel})",
                 ColorSource = ObjectColorSource.ColorFromObject,
             };
-
             doc.Objects.AddMesh(mesh, attrs);
             doc.Views.Redraw();
+        }
+
+        private static Mesh CreateMesh(GeometrySelection geometry)
+        {
+            if (geometry?.Mesh != null) return geometry.Mesh.DuplicateMesh();
+            if (geometry?.Brep == null) return null;
+
+            var parts = Mesh.CreateFromBrep(geometry.Brep, MeshingParameters.Default);
+            if (parts == null || parts.Length == 0) return null;
+            var mesh = new Mesh();
+            foreach (var part in parts) mesh.Append(part);
+            return mesh;
+        }
+
+        private static double ScoreNearestToolpathPoint(
+            Point3d vertex, List<Point3d> points, List<Plane> frames, RobotSettings robot)
+        {
+            double minDist = double.MaxValue;
+            int nearest = -1;
+            for (int j = 0; j < points.Count; j += NearestPointStride)
+            {
+                double d = vertex.DistanceToSquared(points[j]);
+                if (d < minDist)
+                {
+                    minDist = d;
+                    nearest = j;
+                }
+            }
+            if (nearest < 0 || nearest >= frames.Count) return 1.0;
+            return ScoreWristVelocity(frames, points, nearest,
+                robot.FeedRate, robot.MaxWristAngularVelocity);
         }
 
         /// <summary>
@@ -301,83 +183,6 @@ namespace CCL_Clay3DP.Analysis
             }
 
             return Color.FromArgb(r, g, b);
-        }
-
-        public static void ClearHeatmap(RhinoDoc doc)
-        {
-            int layerIndex = FindNestedLayer(doc, HeatmapLayerName);
-            if (layerIndex < 0) return;
-
-            var objs = doc.Objects.FindByLayer(doc.Layers[layerIndex]);
-            if (objs != null)
-            {
-                foreach (var obj in objs)
-                    doc.Objects.Delete(obj, true);
-            }
-        }
-
-        private static int EnsureHeatmapLayer(RhinoDoc doc)
-        {
-            string[] parts = HeatmapLayerName.Split(new[] { "::" }, StringSplitOptions.None);
-            int parentIndex = -1;
-
-            for (int i = 0; i < parts.Length; i++)
-            {
-                string part = parts[i];
-                int found = -1;
-
-                for (int li = 0; li < doc.Layers.Count; li++)
-                {
-                    var layer = doc.Layers[li];
-                    if (layer.Name == part && layer.ParentLayerId ==
-                        (parentIndex < 0 ? Guid.Empty : doc.Layers[parentIndex].Id))
-                    {
-                        found = li;
-                        break;
-                    }
-                }
-
-                if (found < 0)
-                {
-                    var newLayer = new Layer
-                    {
-                        Name = part,
-                        Color = Color.FromArgb(255, 200, 0),
-                    };
-                    if (parentIndex >= 0)
-                        newLayer.ParentLayerId = doc.Layers[parentIndex].Id;
-                    found = doc.Layers.Add(newLayer);
-                }
-
-                parentIndex = found;
-            }
-
-            return parentIndex;
-        }
-
-        private static int FindNestedLayer(RhinoDoc doc, string fullPath)
-        {
-            string[] parts = fullPath.Split(new[] { "::" }, StringSplitOptions.None);
-            int parentIndex = -1;
-
-            foreach (string part in parts)
-            {
-                int found = -1;
-                for (int li = 0; li < doc.Layers.Count; li++)
-                {
-                    var layer = doc.Layers[li];
-                    if (layer.Name == part && layer.ParentLayerId ==
-                        (parentIndex < 0 ? Guid.Empty : doc.Layers[parentIndex].Id))
-                    {
-                        found = li;
-                        break;
-                    }
-                }
-                if (found < 0) return -1;
-                parentIndex = found;
-            }
-
-            return parentIndex;
         }
     }
 }

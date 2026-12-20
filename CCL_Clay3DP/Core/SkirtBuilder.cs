@@ -91,57 +91,6 @@ namespace CCL_Clay3DP.Core
             }
         }
 
-        /// <summary>
-        /// Sample the skirt curve into a list of frames the robot can
-        /// follow. Sampling is by uniform arc-length at frameSpacingMm
-        /// (Issue #22): the sample count is derived from the skirt's
-        /// perimeter, so the bead density matches the spiral toolpath
-        /// regardless of part size. The last frame duplicates the first
-        /// so the loop closes back on itself when RoboDK traces the curve.
-        ///
-        /// Frame normals are ALWAYS +Z world (build plate up). The
-        /// SpiralFollowsCurveNormal toggle does not apply to the skirt
-        /// — it sits flat on the plate by construction.
-        /// </summary>
-        public static List<Plane> SampleSkirtFrames(Curve skirt, double frameSpacingMm)
-        {
-            var frames = new List<Plane>();
-            if (skirt == null || frameSpacingMm <= 0.0) return frames;
-
-            double perimeter = skirt.GetLength();
-            if (perimeter <= 0.0) return frames;
-
-            // Sample count = perimeter / spacing, but never below 4 — a
-            // closed loop needs at least four corners to be meaningful.
-            int sampleCount = Math.Max(4, (int)Math.Ceiling(perimeter / frameSpacingMm));
-
-            // DivideByCount(N, true) returns N+1 parameters, with the last
-            // one at curve.Domain.T1 — for a closed curve that coincides
-            // spatially with the first sample, naturally closing the loop.
-            double[] ts = skirt.DivideByCount(sampleCount, true);
-            if (ts == null || ts.Length == 0) return frames;
-
-            foreach (var t in ts)
-            {
-                var pt = skirt.PointAt(t);
-                var tangent = skirt.TangentAt(t);
-                if (!tangent.IsValid || tangent.IsZero)
-                    tangent = Vector3d.XAxis;
-
-                // Build a plane with X = tangent (in XY plane) and
-                // Y = +Z. FrameSerializer reads frame.YAxis when
-                // followCurveNormal is true, so making YAxis = +Z
-                // guarantees the skirt always carries a +Z world
-                // normal regardless of what the part is set to —
-                // important now that skirt + part frames get
-                // concatenated into one continuous curve.
-                var tangentXY = new Vector3d(tangent.X, tangent.Y, 0.0);
-                if (!tangentXY.Unitize()) tangentXY = Vector3d.XAxis;
-                frames.Add(new Plane(pt, tangentXY, Vector3d.ZAxis));
-            }
-            return frames;
-        }
-
         private static Curve PickLargerArea(Curve a, Curve b)
         {
             if (a == null) return b;

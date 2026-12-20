@@ -15,11 +15,14 @@
 using System;
 using System.Collections.Generic;
 using Rhino.Geometry;
+using CCL_Clay3DP.Core;
 
 namespace CCL_Clay3DP.Zigzag
 {
     public class SimpleZigzagResult
     {
+        /// <summary>The wall contour this bracing belongs to.</summary>
+        public Curve Contour { get; set; }
         public List<Point3d> OuterPoints { get; set; } = new List<Point3d>();
         public List<Point3d> InnerPoints { get; set; } = new List<Point3d>();
         public Curve InnerCurve { get; set; }
@@ -41,10 +44,42 @@ namespace CCL_Clay3DP.Zigzag
         // Tolerance for "start==end" detection on curves that aren't flagged closed
         private const double CloseEndpointTol = 0.001;
 
-        // Far distance used to construct seam-alignment targets. The seam
-        // is then the contour's extreme point in the seamDir, via
-        // Curve.ClosestPoint to a target this far away.
-        private const double SeamRayDistanceMm = 10000.0;
+        /// <summary>
+        /// Brace a stack of contours: <paramref name="contactPoints"/> wall
+        /// touches per layer, as a smooth wave or a sharp zigzag. A layer that
+        /// can't be braced is left out and reported to
+        /// <paramref name="onSkipped"/>.
+        /// </summary>
+        public static List<SimpleZigzagResult> BuildStack(
+            List<Curve> contours, int contactPoints, bool sinusoidal,
+            double inwardDistance, bool flipInward, double wallOffset,
+            Action<int, Exception> onSkipped = null)
+        {
+            // Shared by all layers so contact points stack vertically even when
+            // the contour shape varies. Only the sinusoidal pattern uses it.
+            Point3d sharedCenter = SpiralInterpolator.ComputeSharedCentroid(contours);
+            var layers = new List<SimpleZigzagResult>();
+            for (int i = 0; i < contours.Count; i++)
+            {
+                try
+                {
+                    // The zigzag alternates wall and anchor points, so it needs
+                    // two samples per wall touch.
+                    var layer = sinusoidal
+                        ? BuildSinusoidalSingleContour(contours[i], contactPoints,
+                            inwardDistance, flipInward, wallOffset, sharedCenter)
+                        : BuildSingleContour(contours[i], 2 * contactPoints,
+                            inwardDistance, flipInward, wallOffset);
+                    layer.Contour = contours[i];
+                    layers.Add(layer);
+                }
+                catch (Exception ex)
+                {
+                    onSkipped?.Invoke(i, ex);
+                }
+            }
+            return layers;
+        }
 
         public static SimpleZigzagResult BuildSingleContour(
             Curve contour, int numPoints, double inwardDistance,
@@ -56,34 +91,7 @@ namespace CCL_Clay3DP.Zigzag
             if (numPoints < 4) throw new Exception("Need at least 4 points");
             if (numPoints % 2 != 0) numPoints++; // even N closes the zigzag cleanly
 
-            // Treat as closed when start==end, even if IsClosed is false.
-            bool isClosed = contour.IsClosed
-                || contour.PointAtStart.DistanceTo(contour.PointAtEnd) < CloseEndpointTol;
-
-            // Make the curve actually closed so orientation/seam ops work.
-            if (isClosed && !contour.IsClosed)
-            {
-                if (!contour.MakeClosed(CloseEndpointTol))
-                    isClosed = false;
-            }
-
-            // For closed: detect winding + align seam to +X so points stack
-            // across layers. For open: skip both — divide end-to-end.
-            bool isCCW = true;
-            if (isClosed)
-            {
-                var orient = contour.ClosedCurveOrientation(Vector3d.ZAxis);
-                isCCW = orient != CurveOrientation.Clockwise;
-
-                var areaProps = AreaMassProperties.Compute(contour);
-                if (areaProps != null)
-                {
-                    var c = areaProps.Centroid;
-                    var seamTarget = new Point3d(c.X + SeamRayDistanceMm, c.Y, c.Z);
-                    if (contour.ClosestPoint(seamTarget, out double seamT))
-                        contour.ChangeClosedCurveSeam(seamT);
-                }
-            }
+            var (isClosed, isCCW) = PrepareContour(contour, null);
 
             // Equal-length division.
             //   Closed curve: returns N params.
@@ -109,12 +117,7 @@ namespace CCL_Clay3DP.Zigzag
                     continue;
                 }
 
-                // Closed CCW (and open default): inward = 90° CCW rotation = (-ty, tx).
-                // Closed CW:                     inward = 90° CW rotation  = ( ty,-tx).
-                Vector3d inwardDir = isCCW
-                    ? new Vector3d(-tan.Y, tan.X, 0)
-                    : new Vector3d(tan.Y, -tan.X, 0);
-                if (flipInward) inwardDir = -inwardDir;
+                Vector3d inwardDir = InwardDirection(tan, isCCW, flipInward);
 
                 // wallOffset shifts the bracing's wall-contact point inward
                 // from the contour centerline so the bracing bead's outer
@@ -156,6 +159,36 @@ namespace CCL_Clay3DP.Zigzag
                 Zigzag = new PolylineCurve(zz),
                 IsClosed = isClosed,
             };
+        }
+
+        /// <summary>
+        /// Close the contour if its ends meet, find its winding, and move its
+        /// seam to the +X side of <paramref name="centre"/> (its own centroid
+        /// when null) so contact points stack across layers. Open contours are
+        /// left as they are and divided end to end. Modifies the contour.
+        /// </summary>
+        private static (bool isClosed, bool isCCW) PrepareContour(
+            Curve contour, Point3d? centre)
+        {
+            bool isClosed = contour.IsClosed
+                || (contour.PointAtStart.DistanceTo(contour.PointAtEnd) < CloseEndpointTol
+                    && contour.MakeClosed(CloseEndpointTol));
+            if (!isClosed) return (false, true);
+
+            bool isCCW = contour.ClosedCurveOrientation(Vector3d.ZAxis)
+                != CurveOrientation.Clockwise;
+            SeamAlignment.Align(contour,
+                centre ?? AreaMassProperties.Compute(contour)?.Centroid ?? contour.PointAtStart,
+                Vector3d.XAxis);
+            return (true, isCCW);
+        }
+
+        // Counter-clockwise (and open) curves have their inside on the left of
+        // the travel direction, clockwise ones on the right.
+        private static Vector3d InwardDirection(Vector3d tangent, bool isCCW, bool flip)
+        {
+            var left = new Vector3d(-tangent.Y, tangent.X, 0);
+            return isCCW != flip ? left : -left;
         }
 
         // Discretization density for the sinusoidal path: how many
@@ -201,40 +234,7 @@ namespace CCL_Clay3DP.Zigzag
             if (wallOffset < 0) throw new Exception("Wall offset must be non-negative");
             if (contactPoints < 2) throw new Exception("Need at least 2 contact points");
 
-            bool isClosed = contour.IsClosed
-                || contour.PointAtStart.DistanceTo(contour.PointAtEnd) < CloseEndpointTol;
-
-            if (isClosed && !contour.IsClosed)
-            {
-                if (!contour.MakeClosed(CloseEndpointTol))
-                    isClosed = false;
-            }
-
-            // Seam alignment so peaks stack across layers (Issue #22 follow-up).
-            // The seam target is +X-far from sharedCenter when provided, or
-            // from the per-contour centroid as a fallback. Using a shared
-            // centre stops the seam drifting layer-to-layer when each
-            // contour's centroid wobbles in XY.
-            bool isCCW = true;
-            if (isClosed)
-            {
-                var orient = contour.ClosedCurveOrientation(Vector3d.ZAxis);
-                isCCW = orient != CurveOrientation.Clockwise;
-
-                Point3d seamRef;
-                if (sharedCenter.HasValue)
-                {
-                    seamRef = sharedCenter.Value;
-                }
-                else
-                {
-                    var amp = AreaMassProperties.Compute(contour);
-                    seamRef = amp?.Centroid ?? contour.PointAtStart;
-                }
-                var seamTarget = new Point3d(seamRef.X + SeamRayDistanceMm, seamRef.Y, seamRef.Z);
-                if (contour.ClosestPoint(seamTarget, out double seamT))
-                    contour.ChangeClosedCurveSeam(seamT);
-            }
+            var (isClosed, isCCW) = PrepareContour(contour, sharedCenter);
 
             int N = contactPoints;
             int K = SinusoidalSamplesPerPeriod;
@@ -264,10 +264,7 @@ namespace CCL_Clay3DP.Zigzag
                     continue;
                 }
 
-                Vector3d inwardDir = isCCW
-                    ? new Vector3d(-tan.Y, tan.X, 0)
-                    : new Vector3d(tan.Y, -tan.X, 0);
-                if (flipInward) inwardDir = -inwardDir;
+                Vector3d inwardDir = InwardDirection(tan, isCCW, flipInward);
 
                 // phase = 2π · j / K — independent of N. j=0,K,2K,… land
                 // on peaks (cos=1 → offset=wallOffset = kiss); j=K/2,3K/2,…

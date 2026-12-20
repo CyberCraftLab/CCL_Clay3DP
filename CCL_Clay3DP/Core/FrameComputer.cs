@@ -32,7 +32,6 @@ namespace CCL_Clay3DP.Core
             List<Point3d> spiralPoints,
             Brep brep,
             Mesh mesh,
-            bool normalOutward,
             Action<double> progress = null)
         {
             var frames = new List<Plane>();
@@ -49,9 +48,6 @@ namespace CCL_Clay3DP.Core
                 Vector3d normal = GetSurfaceNormal(pt, brep, mesh);
                 if (!normal.IsValid || normal.IsZero)
                     continue;
-
-                if (!normalOutward)
-                    normal = -normal;
 
                 // 2) Compute tangent from neighboring points
                 Vector3d tangent = ComputeTangent(spiralPoints, i);

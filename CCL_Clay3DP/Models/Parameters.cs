@@ -25,12 +25,33 @@ namespace CCL_Clay3DP.Models
         public Brep Brep { get; set; }
         public Mesh Mesh { get; set; }
 
-        // ObjectId of the source Rhino object the user picked, when one
-        // exists. Empty Guid for synthetic / transformed copies (e.g.,
-        // the result of ApplyTransform after Issue #1's auto-translation
-        // — that copy has no document representation). Used by the
-        // panel to hide the original on slice and restore it on settings
-        // change.
+        /// <summary>Box around the selected Brep or Mesh; invalid when
+        /// nothing is selected.</summary>
+        public BoundingBox GetBoundingBox()
+        {
+            if (Brep != null) return Brep.GetBoundingBox(true);
+            if (Mesh != null) return Mesh.GetBoundingBox(true);
+            return BoundingBox.Unset;
+        }
+
+        /// <summary>A transformed copy; the original geometry is untouched.
+        /// The copy keeps <see cref="SourceObjectId"/>.</summary>
+        public GeometrySelection Transformed(Transform xform)
+        {
+            if (xform == Transform.Identity) return this;
+            var copy = new GeometrySelection
+            {
+                SourceObjectId = SourceObjectId,
+                Brep = Brep?.DuplicateBrep(),
+                Mesh = Mesh?.DuplicateMesh(),
+            };
+            copy.Brep?.Transform(xform);
+            copy.Mesh?.Transform(xform);
+            return copy;
+        }
+
+        // The Rhino object the user picked. Transformed copies keep it, so the
+        // panel can find the original again to auto-rebuild when it is edited.
         public System.Guid SourceObjectId { get; set; } = System.Guid.Empty;
     }
 
