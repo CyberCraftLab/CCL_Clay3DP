@@ -34,22 +34,10 @@ namespace CCL_Clay3DP.Tests
         public SettingsTests()
         {
             Directory.CreateDirectory(_folder);
-            Redirect("ConfigDir", _folder);
-            Redirect("ConfigFile", SettingsFile);
-            Redirect("LegacyConfigDir", Path.Combine(_folder, "old"));
-            Redirect("LegacyConfigFile", Path.Combine(_folder, "old", "settings.json"));
+            SettingsFolder.Redirect(_folder);
         }
 
         public void Dispose() => Directory.Delete(_folder, true);
-
-        private static void Redirect(string field, string path)
-        {
-            var info = typeof(SettingsManager).GetField(
-                field, BindingFlags.NonPublic | BindingFlags.Static);
-            info.SetValue(null, path);
-            if ((string)info.GetValue(null) != path)
-                throw new InvalidOperationException($"{field} was not redirected");
-        }
 
         [Fact]
         public void DefaultSettingsCanBeSliced()

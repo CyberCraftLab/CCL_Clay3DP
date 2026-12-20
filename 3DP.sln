@@ -9,6 +9,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CCL_Clay3DP.Tests", "Tests\CCL_Clay3DP.Tests.csproj", "{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CCL_Clay3DP.RhinoTests", "RhinoTests\CCL_Clay3DP.RhinoTests.csproj", "{682B501E-8D50-42D4-AC0B-AB155D74BF09}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,6 +25,10 @@ Global
 		{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D7609DA2-698B-4336-AD93-6E7F9BDCFD1D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{682B501E-8D50-42D4-AC0B-AB155D74BF09}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{682B501E-8D50-42D4-AC0B-AB155D74BF09}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{682B501E-8D50-42D4-AC0B-AB155D74BF09}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{682B501E-8D50-42D4-AC0B-AB155D74BF09}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

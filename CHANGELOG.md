@@ -12,6 +12,9 @@ while the plugin is pre-release.
 - **GitHub builds and tests the plugin** on every pull request: the build,
   tests for settings, presets and the RoboDK script, and the post
   processor's syntax. Slicing is not covered, because it needs Rhino.
+- **Checks inside Rhino** for developers: `dotnet run` in `RhinoTests`
+  compares the toolpaths of six parts with saved ones and goes through
+  Send, Run all and Settings, without RoboDK.
 - **Run all shows a summary before it sends.** Part size, layers, toolpath
   length, estimated print time, nozzle and warnings. Nothing goes to RoboDK
   until **Send to RoboDK** is clicked there; **Close** keeps the toolpath.

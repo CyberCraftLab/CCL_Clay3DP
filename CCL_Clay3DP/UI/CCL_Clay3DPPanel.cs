@@ -429,7 +429,7 @@ namespace CCL_Clay3DP.UI
                 || now.MaterialDensity != original.MaterialDensity;
             if (!edited) return true;
 
-            return MessageBox.Show(
+            return ShowMessage(
                 $"Switching to {next.PresetName} replaces your own clay values:\n\n" +
                 $"Bead diameter: {now.BeadDiameter:0.##} → {next.BeadDiameter:0.##} mm\n" +
                 $"Max overhang: {now.MaxOverhangAngle:0.##} → {next.MaxOverhangAngle:0.##}°\n" +
@@ -521,7 +521,7 @@ namespace CCL_Clay3DP.UI
             if (RefuseWhileSlicing()) return;
             if (SettingsManager.LoadProblem != null)
             {
-                MessageBox.Show(SettingsManager.LoadProblem,
+                ShowMessage(SettingsManager.LoadProblem,
                     "Saved settings could not be read",
                     MessageBoxButtons.OK, MessageBoxType.Warning);
             }
@@ -621,7 +621,7 @@ namespace CCL_Clay3DP.UI
         private bool PickAndSlice()
         {
             SetStatus("Selecting geometry...");
-            var selection = GeometrySelector.Select();
+            var selection = PickPart();
             if (selection == null)
             {
                 SetStatus("Cancelled");
@@ -689,7 +689,7 @@ namespace CCL_Clay3DP.UI
             // squash-flush) is allowed.
             if (LayerExceedsBead)
             {
-                MessageBox.Show(
+                ShowMessage(
                     $"Layer height ({_settings.Helix.LayerHeight:F2} mm) exceeds " +
                     $"bead diameter ({_settings.Clay.BeadDiameter:F2} mm).\n\n" +
                     "This is physically impossible — clay can't span a vertical " +
@@ -712,7 +712,7 @@ namespace CCL_Clay3DP.UI
                 && _settings.Helix.OuterWallBracing
                 && !GeometryCurvature.IsRuled(selection))
             {
-                MessageBox.Show(
+                ShowMessage(
                     "Outer Wall Bracing requires ruled / extruded geometry "
                     + "(cylinders, prisms, cones, planar extrusions). The "
                     + "selected part is free-form (has curvature in more "
@@ -803,7 +803,7 @@ namespace CCL_Clay3DP.UI
             var preOverflow = BuildVolumeCheck.Check(geomBbox, _settings.BuildVolume);
             if (preOverflow.HasOverflow)
             {
-                if (!BuildVolumeDialog.ConfirmSlice(preOverflow))
+                if (!ConfirmOversizedSlice(preOverflow))
                 {
                     SetStatus("Slice cancelled — geometry exceeds build volume");
                     return false;
@@ -827,7 +827,7 @@ namespace CCL_Clay3DP.UI
                 if (postOverflow.HasOverflow)
                 {
                     _lastSliceOutOfBounds = true;
-                    BuildVolumeDialog.NotifySendBlocked(postOverflow);
+                    NotifySendBlocked(postOverflow);
                     SetStatus("Toolpath exceeds build volume — Send to RoboDK blocked");
                 }
             }
@@ -1062,7 +1062,7 @@ namespace CCL_Clay3DP.UI
             // shrink build volume, lower shrinkage %, etc.).
             if (_lastSliceOutOfBounds)
             {
-                MessageBox.Show(
+                ShowMessage(
                     "The last slice's toolpath extends past the build " +
                     "volume — sending it to RoboDK would crash the robot.\n\n" +
                     "Adjust the part position, build volume, or shrinkage % " +
@@ -1081,7 +1081,7 @@ namespace CCL_Clay3DP.UI
                     || _lastSliceSettingsKey != SlicingSettingsKey(_settings)))
             {
                 string what = _partChangedSinceSlice ? "part" : "settings";
-                MessageBox.Show(
+                ShowMessage(
                     $"The {what} changed after the last slice, so the toolpath " +
                     "is out of date.\n\nRun Slice again, then send it.",
                     "Send blocked — toolpath out of date",
@@ -1147,7 +1147,7 @@ namespace CCL_Clay3DP.UI
                 SetStatus("Sending to RoboDK...");
                 RhinoApp.Wait();
 
-                RoboDK.RoboDKSubprocess.SendFrames(jsonPath, _settings.Robot);
+                SendToRobot(jsonPath);
 
                 // Clean up temp file
                 try { System.IO.File.Delete(jsonPath); } catch { }
@@ -1167,22 +1167,9 @@ namespace CCL_Clay3DP.UI
         // been told is out of date (see RegenerateAfterSettingsChange).
         private bool _hasSentToRoboDK = false;
 
-        private static bool IsRoboDKRunning()
-        {
-            try
-            {
-                return System.Diagnostics.Process
-                    .GetProcessesByName("RoboDK").Length > 0;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
         private bool ConfirmReplaceRoboDKSession()
         {
-            var result = MessageBox.Show(
+            var result = ShowMessage(
                 "RoboDK appears to already be running.\n\n" +
                 "Sending will reload the station template from disk, which " +
                 "discards any manual changes you may have made in RoboDK " +
@@ -1201,7 +1188,7 @@ namespace CCL_Clay3DP.UI
         /// </summary>
         private void WarnRoboDKStaleAfterSettingsChange()
         {
-            MessageBox.Show(
+            ShowMessage(
                 "The settings changed, but RoboDK still holds the program " +
                 "from your last Send.\n\n" +
                 "Send to RoboDK again before you print.",
@@ -1247,10 +1234,10 @@ namespace CCL_Clay3DP.UI
                 double wallOffset = ClayBeadGeometry.ComputeWidth(
                     _settings.Clay.BeadDiameter, layerHeight) * 0.5;
                 List<SimpleZigzagResult> BuildBracing(
-                    double depth, bool flip, Action<int, Exception> onSkipped = null) =>
+                    double inward, bool flip, Action<int, Exception> onSkipped = null) =>
                     ZigzagGenerator.BuildStack(
                         contours, _settings.Helix.BracingContactPoints,
-                        _settings.Helix.SinusoidalBracing, depth, flip, wallOffset, onSkipped);
+                        _settings.Helix.SinusoidalBracing, inward, flip, wallOffset, onSkipped);
 
                 // Show short arrows so the user can flip the side before
                 // choosing the depth.
@@ -1258,16 +1245,13 @@ namespace CCL_Clay3DP.UI
                 ToolpathBaker.BakePreviewArrows(doc, BuildBracing(previewArrowLength, false));
                 RhinoApp.Wait();
 
-                bool flipInward = false;
-                var gbFlip = Rhino.Input.RhinoGet.GetBool(
-                    "Flip inward direction? (red arrows in viewport show current side)",
-                    true, "No", "Yes", ref flipInward);
-                if (gbFlip != Rhino.Commands.Result.Success &&
-                    gbFlip != Rhino.Commands.Result.Nothing)
+                bool? side = AskBracingSide();
+                if (side == null)
                 {
                     SetStatus("Cancelled");
                     return;
                 }
+                bool flipInward = side.Value;
 
                 if (flipInward)
                 {
@@ -1276,17 +1260,13 @@ namespace CCL_Clay3DP.UI
                     RhinoApp.Wait();
                 }
 
-                double distance = 10.0;
-                var gnD = new Rhino.Input.Custom.GetNumber();
-                gnD.SetCommandPrompt("Inward offset distance (mm)");
-                gnD.SetDefaultNumber(distance);
-                gnD.SetLowerLimit(0.01, false);
-                if (gnD.Get() != Rhino.Input.GetResult.Number)
+                double? depth = AskBracingDepth();
+                if (depth == null)
                 {
                     SetStatus("Cancelled");
                     return;
                 }
-                distance = gnD.Number();
+                double distance = depth.Value;
 
                 // Clear preview arrows; BakeZigzagStack re-bakes them at the
                 // real distance so the viz reflects the final offset.
@@ -1373,7 +1353,7 @@ namespace CCL_Clay3DP.UI
                 // slicing, so we re-check here too.
                 if (layerHeight > diameter + 1e-6)
                 {
-                    MessageBox.Show(
+                    ShowMessage(
                         $"Layer height ({layerHeight:F2} mm) exceeds bead diameter " +
                         $"({diameter:F2} mm).\n\n" +
                         "Preview can't represent a bead that doesn't bond. Adjust " +
@@ -1419,7 +1399,7 @@ namespace CCL_Clay3DP.UI
                     ? $"elliptical bead {widthRadius * 2.0:F2} × {heightRadius * 2.0:F2} mm " +
                       $"(area-conserved from {diameter:F2} mm round @ {layerHeight:F2} mm layer)"
                     : $"{diameter:F2} mm round bead";
-                var confirm = MessageBox.Show(
+                var confirm = ShowMessage(
                     $"About to build the clay model preview from {curves.Count} " +
                     $"toolpath curves at {crossSectionMsg}.\n\n" +
                     "This can take a few moments on dense geometry. Continue?",
@@ -1461,7 +1441,7 @@ namespace CCL_Clay3DP.UI
             var summary = PrintSummary.Create(
                 _lastGeometry, _lastResult, FramesInPrintOrder(_lastResult),
                 Analyze(), _settings);
-            if (!PrintSummaryDialog.ConfirmSend(summary, _settings.Robot))
+            if (!ConfirmSend(summary))
             {
                 SetStatus("Not sent — use Send to RoboDK when you are ready");
                 return;
@@ -1560,6 +1540,67 @@ namespace CCL_Clay3DP.UI
             RhinoApp.Wait();
             RunPipeline(fresh);
         }
+
+        // ---------------------------------------------------------------
+        // Everything below waits for the user or leaves Rhino. RhinoTests
+        // overrides these to run the workflow unattended, without RoboDK.
+        // ---------------------------------------------------------------
+
+        protected virtual DialogResult ShowMessage(
+            string text, string title, MessageBoxButtons buttons, MessageBoxType type,
+            MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Default) =>
+            MessageBox.Show(text, title, buttons, type, defaultButton);
+
+        /// <summary>The part the user picks, or null when they cancel.</summary>
+        protected virtual GeometrySelection PickPart() => GeometrySelector.Select();
+
+        protected virtual bool ConfirmOversizedSlice(BuildVolumeCheck.Overflow overflow) =>
+            BuildVolumeDialog.ConfirmSlice(overflow);
+
+        protected virtual void NotifySendBlocked(BuildVolumeCheck.Overflow overflow) =>
+            BuildVolumeDialog.NotifySendBlocked(overflow);
+
+        protected virtual bool ConfirmSend(PrintSummary summary) =>
+            PrintSummaryDialog.ConfirmSend(summary, _settings.Robot);
+
+        /// <summary>True to flip the bracing side shown by the arrows; null
+        /// when the user cancels.</summary>
+        protected virtual bool? AskBracingSide()
+        {
+            bool flip = false;
+            var answer = Rhino.Input.RhinoGet.GetBool(
+                "Flip inward direction? (red arrows in viewport show current side)",
+                true, "No", "Yes", ref flip);
+            return answer == Rhino.Commands.Result.Success
+                || answer == Rhino.Commands.Result.Nothing ? flip : (bool?)null;
+        }
+
+        /// <summary>Bracing depth in mm; null when the user cancels.</summary>
+        protected virtual double? AskBracingDepth()
+        {
+            var number = new Rhino.Input.Custom.GetNumber();
+            number.SetCommandPrompt("Inward offset distance (mm)");
+            number.SetDefaultNumber(10.0);
+            number.SetLowerLimit(0.01, false);
+            return number.Get() == Rhino.Input.GetResult.Number
+                ? number.Number() : (double?)null;
+        }
+
+        protected virtual bool IsRoboDKRunning()
+        {
+            try
+            {
+                return System.Diagnostics.Process
+                    .GetProcessesByName("RoboDK").Length > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        protected virtual void SendToRobot(string framesJsonPath) =>
+            RoboDK.RoboDKSubprocess.SendFrames(framesJsonPath, _settings.Robot);
 
         private void SetStatus(string message)
         {
